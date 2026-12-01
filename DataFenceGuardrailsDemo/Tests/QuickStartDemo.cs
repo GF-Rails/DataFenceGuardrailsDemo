@@ -1,8 +1,7 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using System.Data;
-using DataFenceComponents.Core;
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -87,7 +86,7 @@ namespace Demo.Tests
 
                 Console.WriteLine("Result: APPROVED\n");
             }
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

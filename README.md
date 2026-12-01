@@ -62,7 +62,7 @@ else
 
 The input holds the values of one request, and `Validate` and `Submit` return a new result each time, so you only declare a `DataFenceResult` variable and never create one. A new `DataFenceInput` starts empty. Create a new input per request when requests set different properties. You can reuse one input when every check sets the same properties (for example only `Prompt`), because each check overwrites it. A property left over from an earlier check is checked again, or rejected (`DFP005`) if no turned-on layer uses it. Do not share one input between threads.
 
-Every rejection is a `DataFenceViolation` (component, stable `Code`, `Severity`, `Message`, `Input`, `TimestampUtc`)
+Every rejection is a `DataFenceViolation` (component, stable `Code`, `Severity`, `Message`, `Input`, `TimestampUtc`). `result.ErrorCode` and `result.ErrorMessage` are shortcuts for the `Code` and `Message` of the first violation, and are `null` when the request is approved. `ErrorMessage` can contain exception text, SQL names or parser output, so log it but do not show it to end users or return it to an AI model.
 
 ## Common features (all layers)
 
@@ -71,6 +71,8 @@ Every rejection is a `DataFenceViolation` (component, stable `Code`, `Severity`,
 - `Validate` and `Submit` have `ValidateAsync` and `SubmitAsync` twins. Use the async versions in web apps and services (no thread is blocked while the database runs, and they can be cancelled); use the synchronous ones in console tools and scripts. The synchronous method never waits on a task.
 - Thread-safe once configured. Configure the options before sharing an instance.
 - Dependency injection: `services.AddDataFence(o => ...)` registers `DataFenceGuardrails` and `IDataFenceGuardrails`.
+
+You only need `using DataFence.Guardrails;` (plus the .NET namespaces you use, such as `System.Data` for `SqlDbType`). `Severity`, `DataFenceViolation` and `OverLength` are in that namespace.
 
 ```csharp
 var options = new DataFenceGuardrailsOptions();
@@ -112,6 +114,14 @@ Runs one checked SELECT on your connection: forced command timeout, row cap, sin
 ## Result layer
 
 Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and columns with sensitive names. A pattern that times out masks the whole cell (fail closed).
+
+### What gets masked and how to extend it
+
+- **Detected by value (any column):** Luhn-valid card numbers (`DRS001`), US social security numbers in the `NNN-NN-NNNN` format (`DRS002`) and API keys, tokens and private keys (`DRS003`). Only the matching text is replaced; the rest of the cell is kept. For example, `Card 4111 1111 1111 1111` is returned as `Card ***`.
+- **Detected by column name:** a column whose name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` is masked completely (`DRS004`). The match ignores case, spaces, underscores and hyphens.
+- **Not detected by value:** all other data, such as email addresses, phone numbers, dates of birth and addresses. To mask it, add its column name: `options.ResultGuardrails.SensitiveColumnNames.Add("DateOfBirth");`. The whole column is then masked.
+- **Mask text:** `options.ResultGuardrails.MaskText` (default `***`) is the single replacement used for everything that is masked, including whole columns.
+- **Turning detectors off:** `options.ResultGuardrails.Rules.DisableRule("DRS002");` turns off one detector. `options.ResultGuardrails.Disable();` turns off the whole layer.
 
 ## Audit layer
 

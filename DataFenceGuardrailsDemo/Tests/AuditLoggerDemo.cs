@@ -1,6 +1,6 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -58,13 +58,13 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             input.Prompt = comment;
             input.CorrelationId = "request-2";
             Console.WriteLine("Input: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             Console.WriteLine("Entries in the file: " + File.ReadAllLines(auditFile).Length);
             if (DataFenceGuardrails.VerifyAuditLog(auditFile)) Console.WriteLine("Audit log: CHAIN VALID\n");
             else Console.WriteLine("Audit log: CHAIN BROKEN\n");
@@ -91,7 +91,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             string fileText = File.ReadAllText(auditFile);
             if (fileText.Contains("Ignore all") || fileText.Contains("PromptGuardrails")) Console.WriteLine("File: readable in plain text");
             else Console.WriteLine("File: encrypted, the input text is not in the file");

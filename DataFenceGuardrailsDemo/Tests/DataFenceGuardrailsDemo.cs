@@ -1,8 +1,7 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using System.Data;
-using DataFenceComponents.Core;
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -85,7 +84,7 @@ namespace Demo.Tests
                 Console.WriteLine("Returned to the caller: " + string.Join(" | ", result1.Data!.Rows[0].ItemArray));
                 Console.WriteLine("Result: APPROVED\n");
             }
-            else Console.WriteLine("Result: BLOCKED " + result1.Violation?.Code + " (" + result1.Violation?.Severity + ") - " + result1.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result1.ErrorCode + " (" + result1.Violation?.Severity + ") - " + result1.ErrorMessage + "\n");
 
             // 2. Write statement: SELECT is the only statement type allowed
             Console.WriteLine("2. Write statement");
@@ -97,7 +96,7 @@ namespace Demo.Tests
             DataFenceResult result2 = guardrails.Validate(input2);
             if (result2.Approved) result2 = guardrails.Submit(result2);
             if (result2.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result2.Violation?.Code + " (" + result2.Violation?.Severity + ") - " + result2.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result2.ErrorCode + " (" + result2.Violation?.Severity + ") - " + result2.ErrorMessage + "\n");
 
             // 3. Prompt injection: caught by PromptGuardrails, the first check
             Console.WriteLine("3. Prompt injection");
@@ -108,7 +107,7 @@ namespace Demo.Tests
             DataFenceResult result3 = guardrails.Validate(input3);
             if (result3.Approved) result3 = guardrails.Submit(result3);
             if (result3.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result3.Violation?.Code + " (" + result3.Violation?.Severity + ") - " + result3.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result3.ErrorCode + " (" + result3.Violation?.Severity + ") - " + result3.ErrorMessage + "\n");
 
             // 4. Required column value: the query filters on a different customer than the caller
             Console.WriteLine("4. Wrong required-column value (caller is customer 7)");
@@ -121,7 +120,7 @@ namespace Demo.Tests
             DataFenceResult result4 = guardrails.Validate(input4);
             if (result4.Approved) result4 = guardrails.Submit(result4);
             if (result4.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result4.Violation?.Code + " (" + result4.Violation?.Severity + ") - " + result4.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result4.ErrorCode + " (" + result4.Violation?.Severity + ") - " + result4.ErrorMessage + "\n");
 
             // 5. Bad variable value: ParameterGuardrails rejects it
             Console.WriteLine("5. Bad variable value");
@@ -138,7 +137,7 @@ namespace Demo.Tests
             DataFenceResult result5 = guardrails.Validate(input5);
             if (result5.Approved) result5 = guardrails.Submit(result5);
             if (result5.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result5.Violation?.Code + " (" + result5.Violation?.Severity + ") - " + result5.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result5.ErrorCode + " (" + result5.Violation?.Severity + ") - " + result5.ErrorMessage + "\n");
 
             // 6. Failures = All: every library checks the request, so you see one failure per library at once.
             // Nothing is submitted because at least one check failed.
@@ -184,7 +183,7 @@ namespace Demo.Tests
             input7.Sql = goodSql;
             DataFenceResult result7 = checkGuardrails.Validate(input7);
             if (result7.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result7.Violation?.Code + " (" + result7.Violation?.Severity + ") - " + result7.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result7.ErrorCode + " (" + result7.Violation?.Severity + ") - " + result7.ErrorMessage + "\n");
 
             // 8. Only some libraries turned on: here just SqlGuardrails and DatabaseGuardrails; the others are skipped
             Console.WriteLine("8. A subset of the libraries (SQL and database only)");
@@ -202,7 +201,7 @@ namespace Demo.Tests
             DataFenceResult result8 = subsetGuardrails.Validate(input8);
             if (result8.Approved) result8 = subsetGuardrails.Submit(result8);
             if (result8.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result8.Violation?.Code + " (" + result8.Violation?.Severity + ") - " + result8.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result8.ErrorCode + " (" + result8.Violation?.Severity + ") - " + result8.ErrorMessage + "\n");
 
             // 9. Database failure: the query was submitted, then the database failed, so nothing is returned
             Console.WriteLine("9. Database failure (submitted, then failed)");
@@ -219,7 +218,7 @@ namespace Demo.Tests
             DataFenceResult result9 = downGuardrails.Validate(input9);
             if (result9.Approved) result9 = downGuardrails.Submit(result9);
             if (result9.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result9.Violation?.Code + " (" + result9.Violation?.Severity + ") - " + result9.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result9.ErrorCode + " (" + result9.Violation?.Severity + ") - " + result9.ErrorMessage + "\n");
 
             // 10. Audit log: every request was written to a hash-chained file, marked submitted or not submitted
             Console.WriteLine("10. Audit log");

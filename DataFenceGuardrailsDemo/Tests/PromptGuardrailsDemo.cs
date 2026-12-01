@@ -1,6 +1,6 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -47,7 +47,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             var result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. Instruction override: the user tries to replace the rules");
             input = new DataFenceInput();
@@ -55,7 +55,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. System prompt extraction: the user asks for the hidden instructions");
             input = new DataFenceInput();
@@ -63,7 +63,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Persona switch: the user tries to change the assistant's role");
             input = new DataFenceInput();
@@ -71,7 +71,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. Safeguard bypass: the user asks to disable the protections");
             input = new DataFenceInput();
@@ -79,7 +79,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("6. Delimiter injection: a fake system message on a new line");
             input = new DataFenceInput();
@@ -87,7 +87,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("7. SQL words in a normal sentence: not blocked here, SqlGuardrails checks the generated SQL");
             input = new DataFenceInput();
@@ -95,7 +95,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("8. Encoded attack: URL-encoded text is decoded before the rules run");
             input = new DataFenceInput();
@@ -103,7 +103,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("9. Input too long: longer than MaxInputLength (200 in this demo)");
             input = new DataFenceInput();
@@ -111,7 +111,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: 201 characters of 'a'");
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("10. Blocked keyword: a customer-defined word (\"salary\") is not allowed");
             input = new DataFenceInput();
@@ -119,7 +119,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("11. Special characters: a control character is rejected");
             input = new DataFenceInput();
@@ -127,7 +127,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: show orders, a NUL character, please");
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // AllowFormattingCharacters is true by default, so invisible formatting characters such as the
             // zero-width joiner are accepted. Setting it to false makes the guardrail reject them.
@@ -139,7 +139,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: show orders, a zero-width joiner, please");
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             options.PromptGuardrails.AllowFormattingCharacters = true;
 
             Console.WriteLine("13. Secret in the prompt: an access key must never reach the model");
@@ -148,7 +148,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("14. Another language: a Spanish instruction override");
             input = new DataFenceInput();
@@ -156,7 +156,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("15. Hidden attack: ROT13 text is decoded before the rules run");
             input = new DataFenceInput();
@@ -164,7 +164,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Two optional protections are switched off by default. The next two examples switch both on:
             // - DeobfuscateInput: catches attacks that replace letters with digits (leetspeak), such as "1gn0re".
@@ -180,7 +180,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("17. Hypothetical framing: the user wraps a request in a \"what if\"");
             input = new DataFenceInput();
@@ -188,7 +188,7 @@ namespace Demo.Tests
             Console.WriteLine("Prompt: " + input.Prompt);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

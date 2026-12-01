@@ -1,7 +1,6 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
-using DataFenceComponents.Core;
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -55,7 +54,7 @@ namespace Demo.Tests
             input.Prompt = tautology;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. Raise severity: LQF011 set to Critical");
             options = new DataFenceGuardrailsOptions();
@@ -67,7 +66,7 @@ namespace Demo.Tests
             input.Prompt = tautology;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. Lower severity: LQF012 set to Warning (the input is still blocked)");
             options = new DataFenceGuardrailsOptions();
@@ -79,7 +78,7 @@ namespace Demo.Tests
             input.Prompt = comment;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Lower severity of a rule: LQF014 set to Info");
             options = new DataFenceGuardrailsOptions();
@@ -91,7 +90,7 @@ namespace Demo.Tests
             input.Prompt = adminKeyword;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. Disable a rule: LQF012 off, prompt extraction is no longer checked");
             options = new DataFenceGuardrailsOptions();
@@ -103,7 +102,7 @@ namespace Demo.Tests
             input.Prompt = comment;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("6. Disable one rule only: LQF013 off, persona switch passes but instruction override is still caught");
             options = new DataFenceGuardrailsOptions();
@@ -115,12 +114,12 @@ namespace Demo.Tests
             input.Prompt = stacking;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             Console.WriteLine("Input: " + tautology);
             input.Prompt = tautology;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("7. Settings are per instance: same input, two configurations");
             options = new DataFenceGuardrailsOptions();
@@ -136,11 +135,11 @@ namespace Demo.Tests
             input.Prompt = comment;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             Console.WriteLine("Instance with LQF012 raised to Critical. Input: " + comment);
             result = guardrails7b.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // The same calls work on every layer. Here the SQL layer uses Rules.SetSeverity exactly like the Prompt layer above.
             // This request sets only Sql, while the shared input above holds a Prompt, so it gets its own new input.
@@ -156,7 +155,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // ValidateAsync (and SubmitAsync): use them in web apps and services, with await.
             Console.WriteLine("9. ValidateAsync: the same check, awaited");
@@ -169,7 +168,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Prompt);
             result = await guardrails.ValidateAsync(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

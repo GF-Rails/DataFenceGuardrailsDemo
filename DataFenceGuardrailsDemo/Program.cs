@@ -6,7 +6,7 @@
 
 using DataFenceComponents.Core;
 using Demo.Tests;
-using SqlGuardrailsEngine;
+using DataFence.Guardrails;
 using System.Data;
 using System.Data.Common;
 

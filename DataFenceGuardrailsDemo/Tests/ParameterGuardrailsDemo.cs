@@ -1,8 +1,7 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using System.Data;
-using DataFenceGuardrailsEngine;
-using ParameterGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -72,7 +71,7 @@ namespace Demo.Tests
             input.Variables = variables;
             var result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. Valid: date text is cast to a DateTime (Created is DateTime2)");
             variables = new Dictionary<string, object>();
@@ -83,7 +82,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. Valid: guid text is cast to a Guid (Token is UniqueIdentifier)");
             variables = new Dictionary<string, object>();
@@ -94,7 +93,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Valid: boolean text is cast to a bit (Active is Bit)");
             variables = new Dictionary<string, object>();
@@ -105,7 +104,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. Injection text in a string variable stays inside the value (Name is NVarChar)");
             variables = new Dictionary<string, object>();
@@ -116,7 +115,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("6. Injection text in a numeric variable cannot be cast (CustomerID is Int)");
             variables = new Dictionary<string, object>();
@@ -127,7 +126,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("7. Bad date text cannot be cast (Created is DateTime2)");
             variables = new Dictionary<string, object>();
@@ -138,7 +137,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("8. Decimal point in an integer variable (CustomerID is Int)");
             variables = new Dictionary<string, object>();
@@ -149,7 +148,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("9. Undefined variable (Salary was never defined)");
             variables = new Dictionary<string, object>();
@@ -160,7 +159,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("10. Invalid variable name: SQL hidden in the name");
             variables = new Dictionary<string, object>();
@@ -171,7 +170,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("11. String too long: rejected (Name is limited to 10 characters)");
             variables = new Dictionary<string, object>();
@@ -182,7 +181,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("12. String too long: cut to 10 characters (Notes is defined with OverLength.Truncate)");
             variables = new Dictionary<string, object>();
@@ -193,7 +192,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("13. Control character in a string value (Name is NVarChar)");
             variables = new Dictionary<string, object>();
@@ -204,7 +203,7 @@ namespace Demo.Tests
             input.Variables = variables;
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
 
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -54,7 +54,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             var result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. Case and brackets are ignored");
             input = new DataFenceInput();
@@ -62,7 +62,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. Several known tables");
             input = new DataFenceInput();
@@ -70,7 +70,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Unmapped table: not in the allowlist");
             input = new DataFenceInput();
@@ -78,7 +78,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. System catalog: sys.objects");
             input = new DataFenceInput();
@@ -86,7 +86,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("6. System catalog: INFORMATION_SCHEMA");
             input = new DataFenceInput();
@@ -94,7 +94,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("7. Cross-database system object");
             input = new DataFenceInput();
@@ -102,7 +102,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("8. Dangerous prefix, not listed: blocked as a system object");
             input = new DataFenceInput();
@@ -110,7 +110,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("9. Dangerous-looking prefix, but listed by the customer: allowed");
             input = new DataFenceInput();
@@ -118,7 +118,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("10. CTE name is not a table");
             input = new DataFenceInput();
@@ -126,7 +126,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("11. Unmapped table hidden in a subquery");
             input = new DataFenceInput();
@@ -134,7 +134,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("12. Unparsable SQL");
             input = new DataFenceInput();
@@ -142,7 +142,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

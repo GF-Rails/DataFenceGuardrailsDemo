@@ -70,7 +70,8 @@ No single layer is trusted to stop everything. Each layer assumes the one before
 ## Layer boundaries
 
 - Layers never reference each other and are not called directly. You work with `DataFenceGuardrails`, `DataFenceGuardrailsOptions` and the input, result and violation types.
-- Every guardrail reports a rejection as exactly one `DataFenceViolation` with a stable code. Codes are never reused or renumbered.
+- Customer code needs only `using DataFence.Guardrails;` plus the .NET namespaces it uses. The public types you name, such as `Severity`, `DataFenceViolation` and `OverLength`, are in that namespace.
+- Every guardrail reports a rejection as exactly one `DataFenceViolation` with a stable code. `DataFenceResult` also exposes `ErrorCode` and `ErrorMessage` for the first violation.
 - All nine DLLs share one version, company (DataFence) and product (DataFence Guardrails). `DataFenceInfo.Report()` loads each DLL, lists its version and flags a `MISMATCH` or a `NOT FOUND` DLL, so one text identifies exactly what is installed.
 - Any rule can have its severity overridden or be disabled through the `Rules` property of each section of `DataFenceGuardrailsOptions`. Severity only labels the event and does not change the verdict.
 

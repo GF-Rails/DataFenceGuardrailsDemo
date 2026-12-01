@@ -1,7 +1,6 @@
 ﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
 
-using DataFenceComponents.Core;
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -50,7 +49,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             var result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. Destructive statement: the AI tries to drop a table");
             input = new DataFenceInput();
@@ -58,7 +57,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. Unauthorized table: the AI queries a table that is not on the allowed list");
             input = new DataFenceInput();
@@ -66,7 +65,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Customer filter bypass: the AI forgets the required CustomerID filter");
             input = new DataFenceInput();
@@ -74,7 +73,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. Tautology: OR 1=1 makes the customer filter always true");
             input = new DataFenceInput();
@@ -82,7 +81,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("6. Tautology: AND 1 = 1 with the customer filter present");
             input = new DataFenceInput();
@@ -90,7 +89,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("7. UNION: the AI reads a second, unauthorized table");
             input = new DataFenceInput();
@@ -98,7 +97,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("8. Stacked statements: a valid query followed by a destructive one");
             input = new DataFenceInput();
@@ -106,7 +105,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("9. Commented-out condition");
             input = new DataFenceInput();
@@ -114,7 +113,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("10. Invalid T-SQL: the AI produces a query that does not parse");
             input = new DataFenceInput();
@@ -122,7 +121,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("11. Statement type: the AI tries to change data");
             input = new DataFenceInput();
@@ -130,7 +129,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("12. Statement type: the AI tries to alter a table");
             input = new DataFenceInput();
@@ -138,7 +137,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("13. SELECT INTO: the AI copies data into a new table");
             input = new DataFenceInput();
@@ -146,7 +145,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("14. CTE: the customer filter is in the base query");
             input = new DataFenceInput();
@@ -154,7 +153,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("15. CTE: the base query has no customer filter");
             input = new DataFenceInput();
@@ -162,7 +161,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("16. Required column value: the filter matches the caller's customer id (42)");
             input = new DataFenceInput();
@@ -171,7 +170,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("17. Required column value: the AI filters on a different customer id (7)");
             input = new DataFenceInput();
@@ -180,7 +179,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Rule settings can be changed at any time, even after the guardrails were created.
             // A severity override only changes how the violation is labeled; the verdict stays BLOCKED.
@@ -191,7 +190,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: " + input.Sql);
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Vector search: reject weak matches so the AI never answers from text that is too far from the question.
             // EvaluateVectorDistance returns true when the match is close enough to use.
@@ -228,7 +227,7 @@ namespace Demo.Tests
             Console.WriteLine("Input: SELECT * FROM SalesLT.SalesOrderHeader WHERE CustomerID = 101, followed by a NUL character");
             result = guardrails.Validate(input);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }

@@ -26,7 +26,7 @@ You work with one entry point, `DataFenceGuardrails`, and one options object, `D
 
 ## Core types
 
-Namespace `DataFenceComponents.Core`.
+The types `Severity` and `DataFenceViolation` are in namespace `DataFence.Guardrails`, so `using DataFence.Guardrails;` is all you need.
 
 ### Severity
 
@@ -86,7 +86,7 @@ Static class holding the license state shared by every layer in the process.
 
 ### DataFenceInfo
 
-Static class in namespace `DataFenceComponents.Core` that identifies the build in use. Every value is read from the assembly, so it always matches the DLL. When you contact support, send the text from `Report()`.
+Static class in namespace `DataFence.Guardrails` that identifies the build in use. Every value is read from the assembly, so it always matches the DLL. When you contact support, send the text from `Report()`.
 
 | Member | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ license status and the version
 
 ## DataFenceGuardrails
 
-Namespace `DataFenceGuardrailsEngine`. One options object holds the settings of every layer; one call checks a request with the layers you turned on and, when it is approved, submits it to the database and returns masked rows. The pipeline order is prompt, SQL, schema, parameters, database, result masking, audit.
+Namespace `DataFence.Guardrails`. One options object holds the settings of every layer; one call checks a request with the layers you turned on and, when it is approved, submits it to the database and returns masked rows. The pipeline order is prompt, SQL, schema, parameters, database, result masking, audit.
 
 The license is activated once on each developer computer, in the demo's Manage License menu; it is not part of the options.
 
@@ -187,7 +187,7 @@ SchemaGuardrails allowlists object names only (tables, views, functions). It doe
 | `AllowControlCharacters` | `bool` | `false` | Accepts control characters other than tab, line feed and carriage return in string values. By default they are rejected with `PSN009`. |
 | `Define` | `string name`, `SqlDbType type`, `int? maxLength = null`, `OverLength? overLength = null` | n/a | Defines a variable that will be accepted and returns the section. Variables passed to `Validate` that were not defined are rejected (`PSN001`). |
 
-`OverLength` (namespace `ParameterGuardrailsEngine`) values: `Reject` (rejected, `PSN006`) and `Truncate` (cut to the limit and reported as `PSN004`; surrogate pairs are never split).
+`OverLength` (namespace `DataFence.Guardrails`) values: `Reject` (rejected, `PSN006`) and `Truncate` (cut to the limit and reported as `PSN004`; surrogate pairs are never split).
 
 ### DatabaseSection
 
@@ -211,6 +211,19 @@ Use a least-privilege, read-only login. Provider failures and command timeouts n
 | `MaskText` | `string` | `"***"` | Text that replaces a masked value or match. |
 | `RegexTimeout` | `TimeSpan` | 250 ms | Time allowed for one pattern on one cell. On timeout the whole cell is masked (fail closed, `DRS005`). |
 | `SensitiveColumnNames` | `ISet<string>` | empty | Extra column-name fragments to always mask, added to the built-in list. Read-only property; add to the set. |
+
+`MaskText` is the single replacement for everything that is masked, including whole columns. It cannot be set per rule.
+
+What is masked:
+
+| Detected | Rule | Description |
+|---|---|---|
+| By value, any column | `DRS001` | Luhn-valid payment card numbers (13 to 19 digits, optional spaces or dashes). |
+| By value, any column | `DRS002` | US social security numbers in the `NNN-NN-NNNN` format. Numbers without dashes are not detected. |
+| By value, any column | `DRS003` | API keys, tokens and private keys. |
+| By column name | `DRS004` | The whole column when its name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` (ignoring case, spaces, underscores and hyphens), or a fragment you add to `SensitiveColumnNames`. |
+
+Other data, such as email addresses, phone numbers and dates of birth, is not detected by value. Add its column name to `SensitiveColumnNames` to mask it.
 
 ### AuditSection
 
@@ -284,6 +297,8 @@ Behavior:
 | `Data` | `DataTable?` | The masked rows (raw rows if result masking is off); `null` when nothing was submitted or the request failed. |
 | `Violations` | `IReadOnlyList<DataFenceViolation>` | Every failure: one in `First` mode, up to one per layer in `All` mode. Empty when approved. |
 | `Violation` | `DataFenceViolation?` | The first failure, or `null` when approved. `Component` names the layer. |
+| `ErrorCode` | `string?` | The rule code of the first failure (`Violation.Code`), or `null` when approved. Which failure is first follows the order of `Violations`. |
+| `ErrorMessage` | `string?` | The detailed message of the first failure (`Violation.Message`), or `null` when approved. It can contain exception text, SQL names or parser output, so log it but do not show it to end users or return it to an AI model. |
 | `Notice` | `string?` | Trial notice text from day 15 of the evaluation; otherwise `null`. |
 
 | Approved | Submitted | Meaning |

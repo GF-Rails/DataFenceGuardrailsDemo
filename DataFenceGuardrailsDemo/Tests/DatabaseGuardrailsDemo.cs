@@ -1,7 +1,7 @@
 // DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using System.Data;
-using DataFenceGuardrailsEngine;
+using DataFence.Guardrails;
 
 namespace Demo.Tests
 {
@@ -56,7 +56,7 @@ namespace Demo.Tests
             var result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("2. DELETE");
             input = new DataFenceInput();
@@ -65,7 +65,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("3. UPDATE");
             input = new DataFenceInput();
@@ -74,7 +74,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("4. Stacked statements");
             input = new DataFenceInput();
@@ -83,7 +83,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             Console.WriteLine("5. SELECT ... INTO");
             input = new DataFenceInput();
@@ -92,7 +92,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // SELEC and FORM are misspelled on purpose, to show that SQL that does not parse is blocked.
             Console.WriteLine("6. Garbled SQL");
@@ -102,7 +102,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Examples 7 to 10 change a database option, so each one builds its own DataFenceGuardrails from its own options.
             // MaxRows and CommandTimeout are read when DataFenceGuardrails is created, so they cannot be changed afterwards.
@@ -121,7 +121,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Row cap: only the first 5 rows are returned, so the result is still approved.
             Console.WriteLine("8. Row cap (MaxRows = 5): only the first 5 rows are returned");
@@ -137,7 +137,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
             // Forced command timeout.
             // DatabaseGuardrails limits every command to Database.CommandTimeout (a TimeSpan).
@@ -163,7 +163,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             if (Program.Simulated)
             {
                 ((SimulatedDatabaseConnectionObject)Program.Connection).Delay = TimeSpan.Zero;
@@ -181,7 +181,7 @@ namespace Demo.Tests
             result = guardrails.Validate(input);
             if (result.Approved) result = guardrails.Submit(result);
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
-            else Console.WriteLine("Result: BLOCKED " + result.Violation?.Code + " (" + result.Violation?.Severity + ") - " + result.Violation?.Message + "\n");
+            else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
         }
     }
 }
