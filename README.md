@@ -64,6 +64,10 @@ The input holds the values of one request, and `Validate` and `Submit` return a 
 
 Every rejection is a `DataFenceViolation` (component, stable `Code`, `Severity`, `Message`, `Input`, `TimestampUtc`). `result.ErrorCode` and `result.ErrorMessage` are shortcuts for the `Code` and `Message` of the first violation, and are `null` when the request is approved. `ErrorMessage` can contain exception text, SQL names or parser output, so log it but do not show it to end users or return it to an AI model.
 
+## Options are fixed at construction
+
+DataFenceGuardrails copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new DataFenceGuardrails from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+
 ## Common features (all layers)
 
 - Rule severity can be overridden by code and any rule can be disabled through the `Rules` property of each section. Severity only labels the event; a disabled rule only silences its report where the rule table says so.
@@ -380,4 +384,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.1
+Release version: 1.0.2

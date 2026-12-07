@@ -1,4 +1,4 @@
-﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
+// DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using DataFence.Guardrails;
 
@@ -181,10 +181,11 @@ namespace Demo.Tests
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
             else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
 
-            // Rule settings can be changed at any time, even after the guardrails were created.
+            // Rule settings are read when the guardrails are created, so they are created again after the change.
             // A severity override only changes how the violation is labeled; the verdict stays BLOCKED.
             Console.WriteLine("18. SVG007 raised to Critical (verdict stays BLOCKED)");
             options.SqlGuardrails.Rules.SetSeverity("SVG007", Severity.Critical);
+            guardrails = new DataFenceGuardrails(options);
             input = new DataFenceInput();
             input.Sql = "TRUNCATE TABLE SalesLT.SalesOrderHeader;";
             Console.WriteLine("Input: " + input.Sql);

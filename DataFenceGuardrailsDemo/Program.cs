@@ -4,10 +4,8 @@
 // instead of net8.0, change <TargetFramework> in DataFenceGuardrailsDemo.csproj to net10.0 and rebuild. The menu header
 // shows which version and runtime are running. To use the NuGet package instead of the DLLs, see the NuGet folder.
 
-using DataFenceComponents.Core;
-using Demo.Tests;
 using DataFence.Guardrails;
-using System.Data;
+using Demo.Tests;
 using System.Data.Common;
 
 namespace Demo

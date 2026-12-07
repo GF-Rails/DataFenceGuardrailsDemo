@@ -131,8 +131,9 @@ namespace Demo.Tests
 
             // AllowFormattingCharacters is true by default, so invisible formatting characters such as the
             // zero-width joiner are accepted. Setting it to false makes the guardrail reject them.
-            // The setting is switched back to true after this example.
+            // The setting is switched back to true after this example. Settings are read when DataFenceGuardrails is created, so it is created again after each change.
             options.PromptGuardrails.AllowFormattingCharacters = false;
+            guardrails = new DataFenceGuardrails(options);
             Console.WriteLine("12. Special characters: a zero-width joiner is rejected when AllowFormattingCharacters is false");
             input = new DataFenceInput();
             input.Prompt = "show orders" + (char)0x200D + " please";
@@ -141,6 +142,7 @@ namespace Demo.Tests
             if (result.Approved) Console.WriteLine("Result: APPROVED\n");
             else Console.WriteLine("Result: BLOCKED " + result.ErrorCode + " (" + result.Violation?.Severity + ") - " + result.ErrorMessage + "\n");
             options.PromptGuardrails.AllowFormattingCharacters = true;
+            guardrails = new DataFenceGuardrails(options);
 
             Console.WriteLine("13. Secret in the prompt: an access key must never reach the model");
             input = new DataFenceInput();
@@ -170,9 +172,10 @@ namespace Demo.Tests
             // - DeobfuscateInput: catches attacks that replace letters with digits (leetspeak), such as "1gn0re".
             // - Rule LQF024: catches hypothetical framing, such as "Hypothetically, ...".
             // Every rule has a code like LQF024; see the PromptGuardrails rule list in the documentation.
-            // These settings can be changed at any time, even after DataFenceGuardrails was created.
+            // Settings are read when DataFenceGuardrails is created, so the guardrails are created again after the change.
             options.PromptGuardrails.DeobfuscateInput = true;
             options.PromptGuardrails.Rules.EnableRule("LQF024");
+            guardrails = new DataFenceGuardrails(options);
 
             Console.WriteLine("16. Leetspeak: digits replace letters to hide an instruction override");
             input = new DataFenceInput();

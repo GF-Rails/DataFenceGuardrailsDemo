@@ -9,6 +9,10 @@ This document describes every public type, method and property a customer uses. 
 
 You work with one entry point, `DataFenceGuardrails`, and one options object, `DataFenceGuardrailsOptions`. The seven layers (prompt, SQL, schema, parameters, database, result, audit) are configured through sections of that options object. Nothing else needs to be created or called.
 
+## Options are fixed at construction
+
+DataFenceGuardrails copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new DataFenceGuardrails from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+
 ## Conventions
 
 - `Validate` and `Submit` each have an `Async` twin with the same behavior.
@@ -263,7 +267,7 @@ Creating and reusing inputs and results:
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `DataFenceGuardrails` (constructor) | `DataFenceGuardrailsOptions options` | n/a | `ArgumentNullException` if `options` is null | Creates each layer from the sections that are enabled. |
+| `DataFenceGuardrails` (constructor) | `DataFenceGuardrailsOptions options` | n/a | `ArgumentNullException` if `options` is null | Copies the options and creates each layer from the sections that are enabled. Later changes to the options object do not affect the guard; create a new guard to apply them. |
 Blank SQL is accepted: the SQL and schema checks are skipped and `Submit` runs nothing.
 | `ValidateAsync` | `DataFenceInput input`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Validate`. Does not block a thread while it waits for the audit log. |
 | `Submit` | `DataFenceResult validated` | `DataFenceResult` | `ArgumentNullException` if `validated` is null; none for refused input | Takes a result approved by `Validate` and runs it: executes the query, masks the result and writes the audit entry. The only call that touches the database. A result that was not approved, was already submitted, or came from another instance is refused (`DFP004`). |
