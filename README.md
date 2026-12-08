@@ -384,4 +384,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.2
+Release version: 1.0.5
