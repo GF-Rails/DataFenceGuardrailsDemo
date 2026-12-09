@@ -1,4 +1,4 @@
-# DataFence Guardrails - API Reference
+﻿# DataFence Guardrails - API Reference
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -81,12 +81,9 @@ Static class holding the license state shared by every layer in the process.
 | `TryActivate` | `string licenseKey`, `out string message` | `bool` | None | Activates the license key for this developer computer, so the key need not stay in source code. `true` when activated; `message` is the text to show the developer. Used mainly by the demo app. |
 | `TryDeactivate` | `string licenseKey`, `out string message` | `bool` | None | Releases this computer's seat so the key can be used on another computer. `true` when released; `message` is the text to show the developer. Used mainly by the demo app. |
 | `TryDeactivate` | `out string message` | `bool` | None | Releases this computer's seat without typing the key, using the license stored on this computer. `true` when released; `message` names the deactivated key in masked form (last four characters). When nothing is activated it returns `false` with the message "There is no active license on this computer to deactivate." The local license is deleted only after the service confirms. |
-| `Tag` | `string message` | `string` | None | Appends the trial notice to the message when `TrialNotice` applies. |
-| `TrialTag` (const) | none | `string` | None | `[DataFence trial version - license required for production use]`. |
 | `NotLicensedMessage` (const) | none | `string` | None | Message reported when a request fails closed because there is no license. |
 | `Status` | none | `LicenseStatus` | None | `Unlicensed`, `Trial` or `Licensed`. |
 | `IsLicensed` | none | `bool` | None | `true` unless `Status` is `Unlicensed`. When unlicensed, every request fails closed with `DFP003`. |
-| `TrialNotice` | none | `string?` | None | The trial tag from day 15 of the evaluation; otherwise `null`. |
 
 ### DataFenceInfo
 
@@ -124,7 +121,7 @@ The license is activated once on each developer computer, in the demo's Manage L
 | `ParameterGuardrails`
 | `DatabaseGuardrails` | `DatabaseSection` | on | Database access (QIP rules). |
 | `ResultGuardrails` | `ResultSection` | on | Result masking (DRS rules). |
-| `AuditLogger` | `AuditSection` | on | Audit log (SAL rules). |
+| `AuditLogger` | `AuditSection` | on | Audit log. |
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
@@ -232,14 +229,16 @@ Other data, such as email addresses, phone numbers and dates of birth, is not de
 ### AuditSection
 
 | Property | Type | Default | Description |
-|---|---|---|---|
+| `FilePath` | `string` | empty | Path of the tamper-evident log file. Ignored when `Sink` is set. An enabled section with no path and no sink writes nothing. |
 | `FilePath` | `string` | empty | Path of the log file. An enabled section with no path writes nothing. |
 | `EncryptionKey` | `byte[]?` | `null` | Optional 32-byte key. When set, every log line is encrypted; a key of any other length is rejected with `ArgumentException`. The library never stores the key: keep it outside the log. An encrypted log can only be checked with `VerifyAuditLog(path, key)`. |
-| `RedactInput` | `bool` | `false` | Replaces the input text of logged entries with `[redacted]`, so prompts and SQL never reach the log. |
+| `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
+| `Sink` | `IAuditLog?` | `null` | Optional shared audit destination, used instead of `FilePath` when set. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
+| `CallerIdKey` | `byte[]?` | `null` | Key for the keyed caller id hash. |
 
 Each entry carries the hash of the previous entry, so changing or removing a line in the middle is detected by `VerifyAuditLog`. Someone with file access can still truncate the end or replace the whole file.
 
-Entry fields: `Seq`, `TimeUtc`, `CorrelationId`, `Component`, `Code`, `Severity`, `Message`, `Input`, `PrevHash`, `Hash`. An approved request is logged with code `DFP000`. Encryption is optional and off by default; the library never stores the key. With a key, the file is not readable in an editor and can only be checked with `VerifyAuditLog(path, key)`. `RedactInput` is independent of encryption. See the README section "Reading the audit log" for PowerShell and C# examples.
+Entries are shared `AuditEvent` values with the fields `Seq`, `TimeUtc`, `Component`, `Type`, `CallerId`, `CorrelationId`, `DurationMs`, `Message`, `PrevHash` and `Hash`. The message has the form `code: message`; an approved request uses code `DFP000`. Entries never contain the prompt or SQL text. Encryption is optional and off by default; the library never stores the key. With a key, the file can only be checked with `VerifyAuditLog(path, key)`. See the README section "Reading the audit log" for PowerShell and C# examples.
 
 ### DataFenceInput class
 
@@ -252,6 +251,7 @@ Entry fields: `Seq`, `TimeUtc`, `CorrelationId`, `Component`, `Code`, `Severity`
 | `Variables` | `Dictionary<string, object>?` | `null` | ParameterGuardrails |
 | `RequiredColumnValue` | `string?` | `null` | SqlGuardrails (the WHERE clause must filter the required column with exactly this value) |
 | `CorrelationId` | `string?` | `null` | AuditLogger |
+| `User` | `ClaimsPrincipal?` | `null` | AuditLogger (caller id; `anonymous` when null or not authenticated) |
 
 Creating and reusing inputs and results:
 
@@ -303,7 +303,6 @@ Behavior:
 | `Violation` | `DataFenceViolation?` | The first failure, or `null` when approved. `Component` names the layer. |
 | `ErrorCode` | `string?` | The rule code of the first failure (`Violation.Code`), or `null` when approved. Which failure is first follows the order of `Violations`. |
 | `ErrorMessage` | `string?` | The detailed message of the first failure (`Violation.Message`), or `null` when approved. It can contain exception text, SQL names or parser output, so log it but do not show it to end users or return it to an AI model. |
-| `Notice` | `string?` | Trial notice text from day 15 of the evaluation; otherwise `null`. |
 
 | Approved | Submitted | Meaning |
 |---|---|---|
@@ -590,13 +589,6 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so those values are no longer masked. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
 
 
-### SAL - Audit (`AuditLogger` section)
-
-| Code | Default severity | Triggered when | What to do |
-|---|---|---|---|
-| `SAL001` | Critical | An entry could not be written. The error is rethrown. | Fix the path, permissions or disk. |
-| `SAL002` | Critical | The existing log could not be read to continue its chain; logging refuses to start. | Use the right key, or start a new file. |
-| `SAL003` | Blocked | No active license or evaluation. Thrown as `InvalidOperationException` with the code in the message. | Activate your license in the demo's Manage License menu. |
 
 
 

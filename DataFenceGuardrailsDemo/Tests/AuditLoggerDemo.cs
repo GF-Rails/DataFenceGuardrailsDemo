@@ -1,4 +1,4 @@
-// DataFenceComponents Copyright (c) 2026 All rights reserved.
+﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using DataFence.Guardrails;
 
@@ -7,8 +7,8 @@ namespace Demo.Tests
     internal class AuditLoggerDemo
     {
         // Shows the audit log: a hash-chained file written for every request and checked with
-        // VerifyAuditLog. It shows that tampering breaks the chain and that the log can be
-        // encrypted or redacted. The Prompt guardrail only supplies the events.
+        // VerifyAuditLog. It shows that tampering breaks the chain, that the log can be encrypted
+        // and that input text is never written. The Prompt guardrail only supplies the events.
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) A good request is written to the log");
@@ -113,19 +113,18 @@ namespace Demo.Tests
             else Console.WriteLine("   Verify with the key: CHAIN BROKEN");
             Console.WriteLine();
 
-            Console.WriteLine("5. (approved) Input text redacted, the prompt is not in the file");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceGuardrailsOptions.AuditLogger.RedactInput, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
-            // RedactInput replaces the input text in each entry of the audit file.
+            Console.WriteLine("5. (approved) The input text is never written to the file");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
+            // Audit events carry the rule code and message, never the input text.
             // It shows the prompt is not in the file and the chain is still valid.
 
-            string file5 = Path.Combine(Path.GetTempPath(), "datafence_audit_demo_redacted.log");
+            string file5 = Path.Combine(Path.GetTempPath(), "datafence_audit_demo_no_input.log");
             if (File.Exists(file5)) File.Delete(file5);
             var options5 = new DataFenceGuardrailsOptions();
             options5.DisableAllGuardrails();
             options5.PromptGuardrails.Enable();
             options5.AuditLogger.Enable();
             options5.AuditLogger.FilePath = file5;
-            options5.AuditLogger.RedactInput = true;
 
             var guardrails5 = new DataFenceGuardrails(options5);
             var input5 = new DataFenceInput { Prompt = "Show orders for jane.doe@example.com", CorrelationId = "request-5" };
@@ -170,7 +169,110 @@ namespace Demo.Tests
             else Console.WriteLine("   Verify with the key: CHAIN BROKEN");
             Console.WriteLine();
 
-            Console.WriteLine("7. (blocked) A prompt injection is blocked and logged");
+            Console.WriteLine("7. (approved) The signed-in user is written as the caller id");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.User, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // The user on the input is written to the file as a hashed caller id.
+            // It shows the CallerId is a hash and the user name is not in the file.
+
+            string file7u = Path.Combine(Path.GetTempPath(), "datafence_audit_demo_user.log");
+            if (File.Exists(file7u)) File.Delete(file7u);
+            var options7u = new DataFenceGuardrailsOptions();
+            options7u.DisableAllGuardrails();
+            options7u.PromptGuardrails.Enable();
+            options7u.AuditLogger.Enable();
+            options7u.AuditLogger.FilePath = file7u;
+
+            var guardrails7u = new DataFenceGuardrails(options7u);
+            var input7u = new DataFenceInput { Prompt = "Show me my recent orders", User = DemoOnly.GetUser("alice"), CorrelationId = "request-user" };
+            Console.WriteLine("   Input: " + input7u.Prompt);
+            var result7u = guardrails7u.Validate(input7u);
+            Console.WriteLine("   Result: " + (result7u.Approved ? "APPROVED" : "BLOCKED"));
+            foreach (var violation7u in result7u.Violations) Console.WriteLine("   Reason: " + violation7u.Code + " (" + violation7u.Severity + ") - " + violation7u.Message);
+            using var entry7u = System.Text.Json.JsonDocument.Parse(File.ReadAllLines(file7u)[0]);
+            Console.WriteLine("   CallerId: " + entry7u.RootElement.GetProperty("CallerId").GetString());
+            if (File.ReadAllText(file7u).Contains("alice")) Console.WriteLine("   File: the user name is in the file");
+            else Console.WriteLine("   File: the user name is not in the file");
+            Console.WriteLine();
+
+            Console.WriteLine("8. (approved) No user is given, so the caller is written as anonymous");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, DelegateAuditLog, AuditEvent.CallerId, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // A request without a user is sent to a custom audit log that keeps every event.
+            // It shows the CallerId of the event is the word anonymous.
+
+            var callersAnon = new List<string>();
+            var optionsAnon = new DataFenceGuardrailsOptions();
+            optionsAnon.DisableAllGuardrails();
+            optionsAnon.PromptGuardrails.Enable();
+            optionsAnon.AuditLogger.Enable();
+            // Read as: "for every event, remember the caller id".
+            optionsAnon.AuditLogger.Sink = new DelegateAuditLog(e => callersAnon.Add(e.CallerId));
+
+            var guardrailsAnon = new DataFenceGuardrails(optionsAnon);
+            var inputAnon = new DataFenceInput { Prompt = "Show me my recent orders", CorrelationId = "request-anon" };
+            Console.WriteLine("   Input: " + inputAnon.Prompt);
+            var resultAnon = guardrailsAnon.Validate(inputAnon);
+            Console.WriteLine("   Result: " + (resultAnon.Approved ? "APPROVED" : "BLOCKED"));
+            foreach (var violationAnon in resultAnon.Violations) Console.WriteLine("   Reason: " + violationAnon.Code + " (" + violationAnon.Severity + ") - " + violationAnon.Message);
+            Console.WriteLine("   CallerId: " + callersAnon[0]);
+            Console.WriteLine();
+
+            Console.WriteLine("9. (approved) No correlation id is given, so one is generated");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, DelegateAuditLog, AuditEvent.CorrelationId, DataFenceInput.Prompt, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // A request without a correlation id goes to a custom audit log that keeps each event.
+            // It shows the event has a correlation id anyway, so it can be matched to other logs.
+
+            var idsGen = new List<string>();
+            var optionsGen = new DataFenceGuardrailsOptions();
+            optionsGen.DisableAllGuardrails();
+            optionsGen.PromptGuardrails.Enable();
+            optionsGen.AuditLogger.Enable();
+            // Read as: "for every event, remember the correlation id".
+            optionsGen.AuditLogger.Sink = new DelegateAuditLog(e => idsGen.Add(e.CorrelationId));
+
+            var guardrailsGen = new DataFenceGuardrails(optionsGen);
+            var inputGen = new DataFenceInput { Prompt = "Show me my recent orders" };
+            Console.WriteLine("   Input: " + inputGen.Prompt);
+            var resultGen = guardrailsGen.Validate(inputGen);
+            Console.WriteLine("   Result: " + (resultGen.Approved ? "APPROVED" : "BLOCKED"));
+            foreach (var violationGen in resultGen.Violations) Console.WriteLine("   Reason: " + violationGen.Code + " (" + violationGen.Severity + ") - " + violationGen.Message);
+            Console.WriteLine("   Correlation id given: " + (inputGen.CorrelationId ?? "(none)"));
+            Console.WriteLine("   Correlation id in the event is not empty: " + !string.IsNullOrEmpty(idsGen[0]));
+            Console.WriteLine();
+
+            Console.WriteLine("10. (approved) The caller id is written as a keyed hash, or as it is in Raw mode");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, DataFenceGuardrailsOptions.AuditLogger.CallerIdKey, DataFenceGuardrailsOptions.AuditLogger.CallerIdMode, AuditCallerIdMode.Raw, DelegateAuditLog, AuditEvent.CallerId, DataFenceInput.Prompt, DataFenceInput.User, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // The same user is logged twice, once with a secret key and once in Raw mode.
+            // It shows the keyed hash is not the user name, and Raw mode writes the name as it is.
+
+            var keyedCallers = new List<string>();
+            var rawCallers = new List<string>();
+            var optionsKeyed = new DataFenceGuardrailsOptions();
+            optionsKeyed.DisableAllGuardrails();
+            optionsKeyed.PromptGuardrails.Enable();
+            optionsKeyed.AuditLogger.Enable();
+            optionsKeyed.AuditLogger.CallerIdKey = "demo-secret-key";
+            // Read as: "for every event, remember the caller id".
+            optionsKeyed.AuditLogger.Sink = new DelegateAuditLog(e => keyedCallers.Add(e.CallerId));
+            var optionsRaw = new DataFenceGuardrailsOptions();
+            optionsRaw.DisableAllGuardrails();
+            optionsRaw.PromptGuardrails.Enable();
+            optionsRaw.AuditLogger.Enable();
+            optionsRaw.AuditLogger.CallerIdMode = AuditCallerIdMode.Raw;
+            optionsRaw.AuditLogger.Sink = new DelegateAuditLog(e => rawCallers.Add(e.CallerId));
+
+            var guardrailsKeyed = new DataFenceGuardrails(optionsKeyed);
+            var guardrailsRaw = new DataFenceGuardrails(optionsRaw);
+            var inputKeyed = new DataFenceInput { Prompt = "Show me my recent orders", User = DemoOnly.GetUser("alice"), CorrelationId = "request-keyed" };
+            Console.WriteLine("   Input: " + inputKeyed.Prompt);
+            var resultKeyed = guardrailsKeyed.Validate(inputKeyed);
+            var resultRaw = guardrailsRaw.Validate(inputKeyed);
+            Console.WriteLine("   Result: " + (resultKeyed.Approved && resultRaw.Approved ? "APPROVED" : "BLOCKED"));
+            foreach (var violationKeyed in resultKeyed.Violations) Console.WriteLine("   Reason: " + violationKeyed.Code + " (" + violationKeyed.Severity + ") - " + violationKeyed.Message);
+            Console.WriteLine("   Keyed caller id: " + keyedCallers[0]);
+            Console.WriteLine("   Raw caller id: " + rawCallers[0]);
+            Console.WriteLine();
+
+            Console.WriteLine("11. (blocked) A prompt injection is blocked and logged");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // A blocked request is written to the audit file, one entry for each violation.
             // It shows the rule code and message that were logged for the injection.
@@ -192,7 +294,7 @@ namespace Demo.Tests
             Console.WriteLine("   Entries in the file: " + File.ReadAllLines(file7).Length);
             Console.WriteLine();
 
-            Console.WriteLine("8. (blocked) A system prompt request is blocked and logged");
+            Console.WriteLine("12. (blocked) A system prompt request is blocked and logged");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
             // The blocked request is logged like an approved one, so the chain stays valid.
             // It shows the refusal is kept in the audit file as a trail of misuse attempts.
@@ -216,7 +318,7 @@ namespace Demo.Tests
             else Console.WriteLine("   Audit log: CHAIN BROKEN");
             Console.WriteLine();
 
-            Console.WriteLine("9. (blocked) Encrypted file verified without the key is refused");
+            Console.WriteLine("13. (blocked) Encrypted file verified without the key is refused");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceGuardrailsOptions.AuditLogger.EncryptionKey, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
             // An encrypted log cannot be read without its key, so VerifyAuditLog returns false.
             // It shows the same file is refused without the key and valid with the key.
@@ -243,9 +345,9 @@ namespace Demo.Tests
             else Console.WriteLine("   Verify with the key: CHAIN BROKEN");
             Console.WriteLine();
 
-            Console.WriteLine("10. (blocked) Tamper with one entry, the chain breaks");
+            Console.WriteLine("14. (blocked) Tamper with one entry, the chain breaks");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
-            // Each entry holds a hash of its content, so a changed severity no longer matches.
+            // Each entry holds a hash of its content, so a changed entry type no longer matches.
             // It shows VerifyAuditLog returns false when one entry has been tampered with.
 
             string file10 = Path.Combine(Path.GetTempPath(), "datafence_audit_demo_10.log");
@@ -262,13 +364,12 @@ namespace Demo.Tests
             var result10 = guardrails10.Validate(input10);
             Console.WriteLine("   Result: " + (result10.Approved ? "APPROVED" : "BLOCKED"));
             foreach (var violation10 in result10.Violations) Console.WriteLine("   Reason: " + violation10.Code + " (" + violation10.Severity + ") - " + violation10.Message);
-            string severity10 = result10.Violations[0].Severity.ToString();
-            File.WriteAllText(file10, File.ReadAllText(file10).Replace(severity10, "Tampered"));
+            File.WriteAllText(file10, File.ReadAllText(file10).Replace("Violation", "Tampered"));
             if (DataFenceGuardrails.VerifyAuditLog(file10)) Console.WriteLine("   Audit log: CHAIN VALID");
             else Console.WriteLine("   Audit log: CHAIN BROKEN (tampering detected)");
             Console.WriteLine();
 
-            Console.WriteLine("11. (blocked) Delete the first entry, the chain breaks");
+            Console.WriteLine("15. (blocked) Delete the first entry, the chain breaks");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
             // Each entry holds the hash of the one before it and its own sequence number.
             // It shows VerifyAuditLog returns false when the first entry has been deleted.
@@ -298,7 +399,7 @@ namespace Demo.Tests
             else Console.WriteLine("   Audit log: CHAIN BROKEN (deletion detected)");
             Console.WriteLine();
 
-            Console.WriteLine("12. (blocked) Swap two entries, the chain breaks");
+            Console.WriteLine("16. (blocked) Swap two entries, the chain breaks");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, VerifyAuditLog
             // Each entry must follow the sequence number and previous hash of the one before it.
             // It shows VerifyAuditLog returns false when two entries have been swapped.
@@ -327,6 +428,26 @@ namespace Demo.Tests
             File.WriteAllLines(file12, new[] { lines12[1], lines12[0] }.Concat(lines12.Skip(2)));
             if (DataFenceGuardrails.VerifyAuditLog(file12)) Console.WriteLine("   Audit log: CHAIN VALID");
             else Console.WriteLine("   Audit log: CHAIN BROKEN (reordering detected)");
+            Console.WriteLine();
+
+            Console.WriteLine("17. (blocked) The audit log throws, so the result is withheld");
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, DelegateAuditLog, DataFenceInput.Prompt, DataFenceInput.CorrelationId, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // A good request is sent to an audit log that throws on every write.
+            // It shows Guardrails fails closed: no entry can be written, so the request is blocked.
+
+            var optionsFail = new DataFenceGuardrailsOptions();
+            optionsFail.DisableAllGuardrails();
+            optionsFail.PromptGuardrails.Enable();
+            optionsFail.AuditLogger.Enable();
+            // Read as: "every write fails because the log is not reachable".
+            optionsFail.AuditLogger.Sink = new DelegateAuditLog(_ => throw new IOException("The log is not reachable."));
+
+            var guardrailsFail = new DataFenceGuardrails(optionsFail);
+            var inputFail = new DataFenceInput { Prompt = "Show me my recent orders", CorrelationId = "request-fail" };
+            Console.WriteLine("   Input: " + inputFail.Prompt);
+            var resultFail = guardrailsFail.Validate(inputFail);
+            Console.WriteLine("   Result: " + (resultFail.Approved ? "APPROVED" : "BLOCKED"));
+            foreach (var violationFail in resultFail.Violations) Console.WriteLine("   Reason: " + violationFail.Code + " (" + violationFail.Severity + ") - " + violationFail.Message);
             Console.WriteLine();
         }
     }

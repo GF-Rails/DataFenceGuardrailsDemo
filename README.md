@@ -129,7 +129,16 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 ## Audit layer
 
-Tamper-evident JSON-lines log of every violation and every approved request. Each entry carries the hash of the previous entry. Settings: `FilePath`, optional `EncryptionKey` (32-byte AES-256-GCM key that you supply) and `RedactInput` (removes the prompt and SQL text from the entries).
+Every violation and every approved request is written as a shared `AuditEvent` to one destination. Choose the destination with one of two settings:
+
+- `AuditLogger.FilePath` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. Optional `EncryptionKey` is a 32-byte AES-256-GCM key that you supply.
+- `AuditLogger.Sink` is any `IAuditLog`. Use it to send events to your own log, or to share one sink instance with the other DataFence components so that all of them write into one chain. When `Sink` is set it is used instead of `FilePath`.
+
+The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
+
+### Caller id and correlation id
+
+Set `DataFenceInput.User` to the `ClaimsPrincipal` of the caller. The caller id is `anonymous` when there is no authenticated user. Otherwise it is a hash of the user identity by default. `AuditLogger.CallerIdMode` selects `Hashed`, `Raw` or a keyed hash (set `AuditLogger.CallerIdKey`). The correlation id is the `CorrelationId` you set on the `DataFenceInput`; when it is empty the current trace id is used, otherwise a new GUID.
 
 ### Reading the audit log
 
@@ -141,19 +150,19 @@ Without a key, the file is plain text with one JSON object per line. Each object
 |---|---|
 | `Seq` | Entry number, starting at 1 and increasing by 1. |
 | `TimeUtc` | When the event happened, in UTC. |
-The `CorrelationId` you set on the `DataFenceInput`, or null.
 | `Component` | The layer that reported the event. |
-| `Code` | The rule code (for example `SVG007`), or `DFP000` for an approved request. |
-| `Severity` | The severity label. |
-| `Message` | What happened. |
-| `Input` | The prompt or SQL text, or `[redacted]` when `RedactInput` is on, or null. |
+| `Type` | `Violation` or `Event`. |
+| `CallerId` | The caller id described above. |
+| `CorrelationId` | The correlation id described above. |
+| `DurationMs` | Duration in milliseconds. |
+| `Message` | The rule code and what happened, for example `SVG007: message`. `DFP000` means an approved request. |
 | `PrevHash` | Hash of the previous entry (a fixed start value for the first entry). |
 | `Hash` | Hash of this entry, which includes `PrevHash`. |
 
 PowerShell:
 
 ```powershell
-Get-Content C:\Logs\audit.log | ForEach-Object { $_ | ConvertFrom-Json } | Format-Table Seq, TimeUtc, Component, Code, Severity, Message
+Get-Content C:\Logs\audit.log | ForEach-Object { $_ | ConvertFrom-Json } | Format-Table Seq, TimeUtc, Component, Type, CallerId, Message
 ```
 
 C#:
@@ -161,14 +170,12 @@ C#:
 ```csharp
 foreach (string line in File.ReadLines(path))
 {
-    using JsonDocument entry = JsonDocument.Parse(line);
-    Console.WriteLine(entry.RootElement.GetProperty("Code").GetString() + " " + entry.RootElement.GetProperty("Message").GetString());
+	using JsonDocument entry = JsonDocument.Parse(line);
+	Console.WriteLine(entry.RootElement.GetProperty("Type").GetString() + " " + entry.RootElement.GetProperty("Message").GetString());
 }
 ```
 
 Encryption is optional and off by default. To turn it on, set `AuditLogger.EncryptionKey` to a 32-byte key that you create and keep. The library never stores the key. With a key, every line is encrypted, so the file cannot be read with the examples above; you can only check it with `DataFenceGuardrails.VerifyAuditLog(path, key)`. If you lose the key, the file can no longer be verified or continued.
-
-`RedactInput` and encryption are independent. `RedactInput` removes the prompt and SQL text from the entries, so it never reaches the file. Encryption hides the whole line from anyone who does not have the key. Use either or both.
 
 Verify a file at any time with `DataFenceGuardrails.VerifyAuditLog(path)` (or `(path, key)` for an encrypted file). It returns `false` if any entry was edited, deleted or reordered, or if the key is wrong.
 
@@ -327,14 +334,6 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so those values are no longer masked. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
 
 
-### SAL - Audit (`AuditLogger` section)
-
-| Code | Default severity | Triggered when | What to do |
-|---|---|---|---|
-| `SAL001` | Critical | An entry could not be written. The error is rethrown. | Fix the path, permissions or disk. |
-| `SAL002` | Critical | The existing log could not be read to continue its chain; logging refuses to start. | Use the right key, or start a new file. |
-| `SAL003` | Blocked | No active license or evaluation. Thrown as `InvalidOperationException` with the code in the message. | Activate your license in the demo's Manage License menu. |
-
 
 
 ## Exceptions that remain
@@ -376,7 +375,7 @@ When you contact support, please include the text from `Report()`. It tells us t
 
 Commercial library, sold as one bundle with one license key that unlocks every guardrail. The EULA delivered with the package is the binding text; this section is a summary.
 
-- **Evaluation:** without a license key the library runs a 30-day evaluation. From day 15, `DataFenceLicense.TrialNotice` returns "[DataFence trial version - license required for production use]"; it is null when licensed or earlier. When the evaluation has ended and there is no license, every layer fails closed with its NotLicensed code (`LQF009`, `SVG008`, `SCR006`, `PSN008`, `QIP007`, `DRS007`, `DFP003`; the audit logger throws `InvalidOperationException` with `SAL003`).
+- **Evaluation:** without a license key the library runs a 30-day evaluation. When the evaluation has ended and there is no license, every layer fails closed with its NotLicensed code (`LQF009`, `SVG008`, `SCR006`, `PSN008`, `QIP007`, `DRS007`, `DFP003`).
 - **Activation:** enter your key once on each developer computer, in the demo's Manage License menu. The key does not need to be placed in your source code. Use Deactivate in the same menu to release a seat, for example when you move to another computer. When you receive a new key, for example at renewal, deactivate the old license (no key is needed; the stored license is used and the masked key is shown) and then activate the new one. If you activate the new key directly, the old key on this computer is replaced automatically, and a mistyped new key leaves the old activation unchanged. The menu shows the active product and masked key, for example "DataFence Guardrails license ...A1B2".
 
 - **Seats:** one seat is one developer. Each developer needs their own seat, including developers who share a server or build machine. The key is activated once per developer computer, and the number of seats you buy (1, 5 or 10 seats, larger sizes by agreement) is the number of developer computers the key can be activated on. A Bundle key covers both DataFence Guardrails and DataFence AgentShield; one seat is one developer computer however many of the products run on it, and each product is activated separately on that computer.
@@ -384,4 +383,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.5
+Release version: 1.0.6

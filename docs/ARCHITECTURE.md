@@ -1,4 +1,4 @@
-# DataFence Guardrails - Architecture
+﻿# DataFence Guardrails - Architecture
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -81,7 +81,7 @@ The database layer is the only layer that can reach a database. Every other laye
 
 - `SqlGuardrails` and `SchemaGuardrails` parse SQL in memory.
 - `ParameterGuardrails` only builds parameter objects.
-- `AuditLogger` writes a file only.
+- `AuditLogger` writes shared `AuditEvent` values to one destination: a tamper-evident file (`FilePath`) or an `IAuditLog` (`Sink`). Each component can have its own destination, or all components can share one sink instance.
 - `DataFenceGuardrails` reaches a database only through the database layer.
 
 To guarantee that no database is reached, set `options.DatabaseGuardrails.DisableDatabaseAccess = true`; every entry point then fails with `QIP008`. Alternatively, call only `Validate` and run the checked SQL yourself.
@@ -100,7 +100,8 @@ To guarantee that no database is reached, set `options.DatabaseGuardrails.Disabl
 - `PromptGuardrails` is pattern-based, so reworded attacks can pass. The later layers exist to catch them. An optional `Classifier` hook lets you add your own model.
   No model is included.
 - Use a least-privilege database login so that the database itself limits what any query can do.
-- `AuditLogger` is tamper-evident, not immutable: someone with file access can still truncate the end or replace the whole file. Encryption (optional, key supplied by you and never stored by the library) is independent of `RedactInput`.
+- `AuditLogger` is tamper-evident, not immutable: someone with file access can still truncate the end or replace the whole file. Encryption (optional, key supplied by you and never stored by the library) hides the whole line.
+- Events never carry the prompt or SQL text. The caller id comes from `DataFenceInput.User` (hashed by default, `anonymous` when absent). A failing destination withholds the result.
 - An encrypted log cannot be read in an editor and can only be checked with `VerifyAuditLog(path, key)`. Keep the key outside the log; a lost key means the file can no longer be verified or continued.
 - Instances are thread-safe once configured; configure options before sharing an instance.
 
