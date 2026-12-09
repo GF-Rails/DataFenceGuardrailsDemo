@@ -23,8 +23,10 @@ namespace Demo.Tests
             // It shows a plain SELECT is approved and three rows come back.
 
             var options1 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options1.DisableAllGuardrails();
             options1.DatabaseGuardrails.Enable();
+
             options1.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails1 = new DataFenceGuardrails(options1);
@@ -43,8 +45,10 @@ namespace Demo.Tests
             // It shows a SELECT of chosen columns is approved and the rows come back.
 
             var options2 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options2.DisableAllGuardrails();
             options2.DatabaseGuardrails.Enable();
+
             options2.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails2 = new DataFenceGuardrails(options2);
@@ -63,8 +67,10 @@ namespace Demo.Tests
             // It shows a filtered SELECT is approved and the rows come back.
 
             var options3 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options3.DisableAllGuardrails();
             options3.DatabaseGuardrails.Enable();
+
             options3.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails3 = new DataFenceGuardrails(options3);
@@ -83,8 +89,10 @@ namespace Demo.Tests
             // It shows a sorted SELECT is approved and the rows come back.
 
             var options4 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options4.DisableAllGuardrails();
             options4.DatabaseGuardrails.Enable();
+
             options4.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails4 = new DataFenceGuardrails(options4);
@@ -103,8 +111,10 @@ namespace Demo.Tests
             // It shows an aggregate SELECT is approved and one row comes back.
 
             var options5 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options5.DisableAllGuardrails();
             options5.DatabaseGuardrails.Enable();
+
             options5.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails5 = new DataFenceGuardrails(options5);
@@ -117,14 +127,16 @@ namespace Demo.Tests
             foreach (var violation5 in result5.Violations) Console.WriteLine("   Reason: " + violation5.Code + " (" + violation5.Severity + ") - " + violation5.Message);
             Console.WriteLine();
 
-            Console.WriteLine("6. (approved) Row cap (MaxRows = 5): only the first 5 rows are returned");
+            Console.WriteLine("6. (approved) Row cap (MaxRows = 5): only 5 rows are returned");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.DatabaseGuardrails.MaxRows, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // MaxRows is read when DataFenceGuardrails is created and caps the rows returned.
             // It shows the result is still approved and only the first 5 rows are returned.
 
             var options6 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options6.DisableAllGuardrails();
             options6.DatabaseGuardrails.Enable();
+
             options6.DatabaseGuardrails.Connection = Program.Connection;
             options6.DatabaseGuardrails.MaxRows = 5;
 
@@ -144,8 +156,10 @@ namespace Demo.Tests
             // It shows the DELETE is blocked and the reason is reported.
 
             var options7 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options7.DisableAllGuardrails();
             options7.DatabaseGuardrails.Enable();
+
             options7.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails7 = new DataFenceGuardrails(options7);
@@ -163,8 +177,10 @@ namespace Demo.Tests
             // It shows the UPDATE is blocked and the reason is reported.
 
             var options8 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options8.DisableAllGuardrails();
             options8.DatabaseGuardrails.Enable();
+
             options8.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails8 = new DataFenceGuardrails(options8);
@@ -182,8 +198,10 @@ namespace Demo.Tests
             // It shows the stacked statements are blocked and the reason is reported.
 
             var options9 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options9.DisableAllGuardrails();
             options9.DatabaseGuardrails.Enable();
+
             options9.DatabaseGuardrails.Connection = Program.Connection;
 
             var guardrails9 = new DataFenceGuardrails(options9);
@@ -201,8 +219,10 @@ namespace Demo.Tests
             // It shows even a plain SELECT is blocked and the reason is reported.
 
             var options10 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options10.DisableAllGuardrails();
             options10.DatabaseGuardrails.Enable();
+
             options10.DatabaseGuardrails.Connection = Program.Connection;
             options10.DatabaseGuardrails.DisableDatabaseAccess = true;
 
@@ -221,8 +241,10 @@ namespace Demo.Tests
             // It shows the slow command is stopped and the timeout code QIP015 is reported.
 
             var options11 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options11.DisableAllGuardrails();
             options11.DatabaseGuardrails.Enable();
+
             options11.DatabaseGuardrails.Connection = Program.Connection;
             options11.DatabaseGuardrails.CommandTimeout = TimeSpan.FromSeconds(2);
             if (Program.Simulated)
@@ -243,12 +265,13 @@ namespace Demo.Tests
             }
             Console.WriteLine();
 
-            Console.WriteLine("12. (blocked) No connection set (set Database.Connection to your own connection object)");
+            Console.WriteLine("12. (blocked) No connection set (Database.Connection is not set)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // No Connection is set, so there is nothing to run the SQL on.
             // It shows the request is blocked with code QIP009 and the reason is reported.
 
             var options12 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options12.DisableAllGuardrails();
             options12.DatabaseGuardrails.Enable();
 

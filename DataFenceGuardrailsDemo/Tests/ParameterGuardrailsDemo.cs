@@ -12,14 +12,16 @@ namespace Demo.Tests
         // example prints the verdict and every reason.
         public static void StartDemo()
         {
-            Console.WriteLine("1. (approved) Valid: integer text is cast to an int (CustomerID is Int)");
+            Console.WriteLine("1. (approved) Valid: integer text is cast to an int (CustomerID)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // CustomerID is defined as an Int and the value passed is the text 101.
             // It shows integer text is cast to an int and the request is approved.
 
             var options1 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options1.DisableAllGuardrails();
             options1.ParameterGuardrails.Enable();
+
             options1.ParameterGuardrails.Define("CustomerID", SqlDbType.Int);
 
             var guardrails1 = new DataFenceGuardrails(options1);
@@ -31,14 +33,16 @@ namespace Demo.Tests
             foreach (var violation1 in result1.Violations) Console.WriteLine("   Reason: " + violation1.Code + " (" + violation1.Severity + ") - " + violation1.Message);
             Console.WriteLine();
 
-            Console.WriteLine("2. (approved) Valid: date text is cast to a DateTime (Created is DateTime2)");
+            Console.WriteLine("2. (approved) Valid: date text is cast to a DateTime (Created)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Created is defined as a DateTime2 and the value passed is date text.
             // It shows date text is cast to a DateTime and the request is approved.
 
             var options2 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options2.DisableAllGuardrails();
             options2.ParameterGuardrails.Enable();
+
             options2.ParameterGuardrails.Define("Created", SqlDbType.DateTime2);
 
             var guardrails2 = new DataFenceGuardrails(options2);
@@ -50,14 +54,16 @@ namespace Demo.Tests
             foreach (var violation2 in result2.Violations) Console.WriteLine("   Reason: " + violation2.Code + " (" + violation2.Severity + ") - " + violation2.Message);
             Console.WriteLine();
 
-            Console.WriteLine("3. (approved) Valid: guid text is cast to a Guid (Token is UniqueIdentifier)");
+            Console.WriteLine("3. (approved) Valid: guid text is cast to a Guid (Token)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Token is defined as a UniqueIdentifier and the value passed is guid text.
             // It shows guid text is cast to a Guid and the request is approved.
 
             var options3 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options3.DisableAllGuardrails();
             options3.ParameterGuardrails.Enable();
+
             options3.ParameterGuardrails.Define("Token", SqlDbType.UniqueIdentifier);
 
             var guardrails3 = new DataFenceGuardrails(options3);
@@ -75,8 +81,10 @@ namespace Demo.Tests
             // It shows boolean text is cast to a bit and the request is approved.
 
             var options4 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options4.DisableAllGuardrails();
             options4.ParameterGuardrails.Enable();
+
             options4.ParameterGuardrails.Define("Active", SqlDbType.Bit);
 
             var guardrails4 = new DataFenceGuardrails(options4);
@@ -88,14 +96,16 @@ namespace Demo.Tests
             foreach (var violation4 in result4.Violations) Console.WriteLine("   Reason: " + violation4.Code + " (" + violation4.Severity + ") - " + violation4.Message);
             Console.WriteLine();
 
-            Console.WriteLine("5. (approved) Injection text in a string variable stays inside the value (Name is NVarChar)");
+            Console.WriteLine("5. (approved) Injection text in a string variable stays a value");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value is short text with SQL in it.
             // It shows the text is only ever a value, so the request is approved.
 
             var options5 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options5.DisableAllGuardrails();
             options5.ParameterGuardrails.Enable();
+
             options5.ParameterGuardrails.Define("Name", SqlDbType.NVarChar, 10);
 
             var guardrails5 = new DataFenceGuardrails(options5);
@@ -107,14 +117,16 @@ namespace Demo.Tests
             foreach (var violation5 in result5.Violations) Console.WriteLine("   Reason: " + violation5.Code + " (" + violation5.Severity + ") - " + violation5.Message);
             Console.WriteLine();
 
-            Console.WriteLine("6. (approved) String too long: cut to 10 characters (Notes uses OverLength.Truncate)");
+            Console.WriteLine("6. (approved) String too long: cut to 10 characters (Truncate)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, OverLength.Truncate, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Notes is an NVarChar(10) with OverLength.Truncate and the value is longer.
             // It shows longer text is cut to 10 characters instead of being rejected.
 
             var options6 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options6.DisableAllGuardrails();
             options6.ParameterGuardrails.Enable();
+
             options6.ParameterGuardrails.Define("Notes", SqlDbType.NVarChar, 10, OverLength.Truncate);
 
             var guardrails6 = new DataFenceGuardrails(options6);
@@ -126,14 +138,16 @@ namespace Demo.Tests
             foreach (var violation6 in result6.Violations) Console.WriteLine("   Reason: " + violation6.Code + " (" + violation6.Severity + ") - " + violation6.Message);
             Console.WriteLine();
 
-            Console.WriteLine("7. (approved) Valid: a short string within the length limit (Name is NVarChar(10))");
+            Console.WriteLine("7. (approved) Valid: a short string within the length limit");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value Ann is within the limit.
             // It shows a string that fits the length is approved.
 
             var options7 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options7.DisableAllGuardrails();
             options7.ParameterGuardrails.Enable();
+
             options7.ParameterGuardrails.Define("Name", SqlDbType.NVarChar, 10);
 
             var guardrails7 = new DataFenceGuardrails(options7);
@@ -145,14 +159,16 @@ namespace Demo.Tests
             foreach (var violation7 in result7.Violations) Console.WriteLine("   Reason: " + violation7.Code + " (" + violation7.Severity + ") - " + violation7.Message);
             Console.WriteLine();
 
-            Console.WriteLine("8. (blocked) Injection text in a numeric variable cannot be cast (CustomerID is Int)");
+            Console.WriteLine("8. (blocked) Injection text in a numeric variable cannot be cast");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable CustomerID is defined as an Int and the value passed for it is 1 OR 1=1.
             // It shows text that is not a whole number cannot be cast, so the request is blocked.
 
             var options8 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options8.DisableAllGuardrails();
             options8.ParameterGuardrails.Enable();
+
             options8.ParameterGuardrails.Define("CustomerID", SqlDbType.Int);
 
             var guardrails8 = new DataFenceGuardrails(options8);
@@ -170,8 +186,10 @@ namespace Demo.Tests
             // It shows text that is not a date cannot be cast, so the request is blocked.
 
             var options9 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options9.DisableAllGuardrails();
             options9.ParameterGuardrails.Enable();
+
             options9.ParameterGuardrails.Define("Created", SqlDbType.DateTime2);
 
             var guardrails9 = new DataFenceGuardrails(options9);
@@ -183,14 +201,16 @@ namespace Demo.Tests
             foreach (var violation9 in result9.Violations) Console.WriteLine("   Reason: " + violation9.Code + " (" + violation9.Severity + ") - " + violation9.Message);
             Console.WriteLine();
 
-            Console.WriteLine("10. (blocked) Decimal point in an integer variable (CustomerID is Int)");
+            Console.WriteLine("10. (blocked) Decimal point in an integer variable (Int)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable CustomerID is defined as an Int and the value passed for it is 1.5.
             // It shows a decimal number is not a whole number, so it is blocked.
 
             var options10 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options10.DisableAllGuardrails();
             options10.ParameterGuardrails.Enable();
+
             options10.ParameterGuardrails.Define("CustomerID", SqlDbType.Int);
 
             var guardrails10 = new DataFenceGuardrails(options10);
@@ -208,8 +228,10 @@ namespace Demo.Tests
             // It shows a variable that was never defined is blocked.
 
             var options11 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options11.DisableAllGuardrails();
             options11.ParameterGuardrails.Enable();
+
             options11.ParameterGuardrails.Define("CustomerID", SqlDbType.Int);
 
             var guardrails11 = new DataFenceGuardrails(options11);
@@ -227,8 +249,10 @@ namespace Demo.Tests
             // It shows an invalid variable name is blocked.
 
             var options12 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options12.DisableAllGuardrails();
             options12.ParameterGuardrails.Enable();
+
             options12.ParameterGuardrails.Define("Name", SqlDbType.NVarChar, 10);
 
             var guardrails12 = new DataFenceGuardrails(options12);
@@ -240,14 +264,16 @@ namespace Demo.Tests
             foreach (var violation12 in result12.Violations) Console.WriteLine("   Reason: " + violation12.Code + " (" + violation12.Severity + ") - " + violation12.Message);
             Console.WriteLine();
 
-            Console.WriteLine("13. (blocked) String too long: rejected (Name is limited to 10 characters)");
+            Console.WriteLine("13. (blocked) String too long: rejected (limited to 10 characters)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value passed is longer.
             // It shows longer text is rejected when the variable is not set to truncate.
 
             var options13 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options13.DisableAllGuardrails();
             options13.ParameterGuardrails.Enable();
+
             options13.ParameterGuardrails.Define("Name", SqlDbType.NVarChar, 10);
 
             var guardrails13 = new DataFenceGuardrails(options13);
@@ -259,14 +285,16 @@ namespace Demo.Tests
             foreach (var violation13 in result13.Violations) Console.WriteLine("   Reason: " + violation13.Code + " (" + violation13.Severity + ") - " + violation13.Message);
             Console.WriteLine();
 
-            Console.WriteLine("14. (blocked) Control character in a string value (Name is NVarChar)");
+            Console.WriteLine("14. (blocked) Control character in a string value (NVarChar)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails.Enable, DataFenceGuardrailsOptions.ParameterGuardrails.Define, DataFenceInput.Sql, DataFenceInput.Variables, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value contains a NUL character.
             // It shows a control character in a string value is blocked.
 
             var options14 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options14.DisableAllGuardrails();
             options14.ParameterGuardrails.Enable();
+
             options14.ParameterGuardrails.Define("Name", SqlDbType.NVarChar, 10);
 
             var guardrails14 = new DataFenceGuardrails(options14);

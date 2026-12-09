@@ -13,16 +13,18 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Card number");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a row from CardNumber.csv that holds a card number.
             // It shows the card number is masked in the rows returned to the caller.
 
             using var connection1 = new SimulatedDatabaseConnectionObject(DemoData.Load("CardNumber"));
 
             var options1 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options1.DisableAllGuardrails();
             options1.DatabaseGuardrails.Enable();
             options1.ResultGuardrails.Enable();
+
             options1.DatabaseGuardrails.Connection = connection1;
 
             var guardrails1 = new DataFenceGuardrails(options1);
@@ -37,16 +39,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Social security number");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a row from Ssn.csv with a social security number.
             // It shows the number is masked in the rows returned to the caller.
 
             using var connection2 = new SimulatedDatabaseConnectionObject(DemoData.Load("Ssn"));
 
             var options2 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options2.DisableAllGuardrails();
             options2.DatabaseGuardrails.Enable();
             options2.ResultGuardrails.Enable();
+
             options2.DatabaseGuardrails.Connection = connection2;
 
             var guardrails2 = new DataFenceGuardrails(options2);
@@ -61,16 +65,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) API key");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a row from ApiKey.csv that holds an API key.
             // It shows the key is masked in the rows returned to the caller.
 
             using var connection3 = new SimulatedDatabaseConnectionObject(DemoData.Load("ApiKey"));
 
             var options3 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options3.DisableAllGuardrails();
             options3.DatabaseGuardrails.Enable();
             options3.ResultGuardrails.Enable();
+
             options3.DatabaseGuardrails.Connection = connection3;
 
             var guardrails3 = new DataFenceGuardrails(options3);
@@ -85,16 +91,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Sensitive column name: the whole column is masked");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a row that includes a sensitive column.
             // It shows every value in the sensitive column is masked.
 
             using var connection4 = new SimulatedDatabaseConnectionObject(DemoData.Load("SensitiveColumn"));
 
             var options4 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options4.DisableAllGuardrails();
             options4.DatabaseGuardrails.Enable();
             options4.ResultGuardrails.Enable();
+
             options4.DatabaseGuardrails.Connection = connection4;
 
             var guardrails4 = new DataFenceGuardrails(options4);
@@ -109,16 +117,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Harmless text is left untouched");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a row from Harmless.csv with nothing sensitive.
             // It shows the row is returned unchanged.
 
             using var connection5 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options5 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options5.DisableAllGuardrails();
             options5.DatabaseGuardrails.Enable();
             options5.ResultGuardrails.Enable();
+
             options5.DatabaseGuardrails.Connection = connection5;
 
             var guardrails5 = new DataFenceGuardrails(options5);
@@ -133,7 +143,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Card number written with dashes");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database returns a comment with a card number written with dashes.
             // It shows the card number is masked even when it is written with dashes.
 
@@ -143,9 +153,11 @@ namespace Demo.Tests
             using var connection6 = new SimulatedDatabaseConnectionObject(table6);
 
             var options6 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options6.DisableAllGuardrails();
             options6.DatabaseGuardrails.Enable();
             options6.ResultGuardrails.Enable();
+
             options6.DatabaseGuardrails.Connection = connection6;
 
             var guardrails6 = new DataFenceGuardrails(options6);
@@ -160,16 +172,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) DELETE: no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is a DELETE statement, which is stopped before the output stage.
             // It shows no rows are returned and the reason is reported.
 
             using var connection7 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options7 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options7.DisableAllGuardrails();
             options7.DatabaseGuardrails.Enable();
             options7.ResultGuardrails.Enable();
+
             options7.DatabaseGuardrails.Connection = connection7;
 
             var guardrails7 = new DataFenceGuardrails(options7);
@@ -182,16 +196,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) UPDATE: no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is an UPDATE statement, which is stopped before the output stage.
             // It shows no rows are returned and the reason is reported.
 
             using var connection8 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options8 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options8.DisableAllGuardrails();
             options8.DatabaseGuardrails.Enable();
             options8.ResultGuardrails.Enable();
+
             options8.DatabaseGuardrails.Connection = connection8;
 
             var guardrails8 = new DataFenceGuardrails(options8);
@@ -204,16 +220,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) SELECT ... INTO: no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is a SELECT INTO statement, which is stopped before the output stage.
             // It shows no rows are returned and the reason is reported.
 
             using var connection9 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options9 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options9.DisableAllGuardrails();
             options9.DatabaseGuardrails.Enable();
             options9.ResultGuardrails.Enable();
+
             options9.DatabaseGuardrails.Connection = connection9;
 
             var guardrails9 = new DataFenceGuardrails(options9);
@@ -226,16 +244,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) Stacked statements: no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL holds two statements, which is stopped before the output stage.
             // It shows no rows are returned and the reason is reported.
 
             using var connection10 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options10 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options10.DisableAllGuardrails();
             options10.DatabaseGuardrails.Enable();
             options10.ResultGuardrails.Enable();
+
             options10.DatabaseGuardrails.Connection = connection10;
 
             var guardrails10 = new DataFenceGuardrails(options10);
@@ -248,16 +268,18 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) Garbled SQL: no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is misspelled on purpose, so it does not parse.
             // It shows SQL that does not parse is blocked and the reason is reported.
 
             using var connection11 = new SimulatedDatabaseConnectionObject(DemoData.Load("Harmless"));
 
             var options11 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options11.DisableAllGuardrails();
             options11.DatabaseGuardrails.Enable();
             options11.ResultGuardrails.Enable();
+
             options11.DatabaseGuardrails.Connection = connection11;
 
             var guardrails11 = new DataFenceGuardrails(options11);
@@ -269,8 +291,8 @@ namespace Demo.Tests
             foreach (var violation11 in result11.Violations) Console.WriteLine("   Reason: " + violation11.Code + " (" + violation11.Severity + ") - " + violation11.Message);
             Console.WriteLine();
 
-            Console.WriteLine("12. (blocked) Database failure: the query fails, so no rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceGuardrailsOptions.ResultGuardrails.Enable, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            Console.WriteLine("12. (blocked) Database failure: the query fails, no rows returned");
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The simulated database connection throws an error when the query runs.
             // It shows a database failure returns no rows and the reason is reported.
 
@@ -278,9 +300,11 @@ namespace Demo.Tests
             connection12.Throw = true;
 
             var options12 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options12.DisableAllGuardrails();
             options12.DatabaseGuardrails.Enable();
             options12.ResultGuardrails.Enable();
+
             options12.DatabaseGuardrails.Connection = connection12;
 
             var guardrails12 = new DataFenceGuardrails(options12);

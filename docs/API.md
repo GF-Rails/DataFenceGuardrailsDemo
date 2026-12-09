@@ -1,4 +1,4 @@
-﻿# DataFence Guardrails - API Reference
+# DataFence Guardrails - API Reference
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -110,7 +110,7 @@ The license is activated once on each developer computer, in the demo's Manage L
 
 ### DataFenceGuardrailsOptions
 
-(no `SqlGuardrails.AllowedTables`, no `SchemaGuardrails` tables, no `AuditLogger.FilePath`)
+, no `AuditLogger.Sink`)
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -228,17 +228,15 @@ Other data, such as email addresses, phone numbers and dates of birth, is not de
 
 ### AuditSection
 
+`options.AuditLogger` is the audit layer. AgentShield, OutputGuard and RagGuard take their audit destination as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `TamperEvidentFileAuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
+
 | Property | Type | Default | Description |
-| `FilePath` | `string` | empty | Path of the tamper-evident log file. Ignored when `Sink` is set. An enabled section with no path and no sink writes nothing. |
-| `FilePath` | `string` | empty | Path of the log file. An enabled section with no path writes nothing. |
-| `EncryptionKey` | `byte[]?` | `null` | Optional 32-byte key. When set, every log line is encrypted; a key of any other length is rejected with `ArgumentException`. The library never stores the key: keep it outside the log. An encrypted log can only be checked with `VerifyAuditLog(path, key)`. |
+|---|---|---|---|
+| `Sink` | `IAuditLog?` | `null` | The audit destination, for example `new TamperEvidentFileAuditLog(path, key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
-| `Sink` | `IAuditLog?` | `null` | Optional shared audit destination, used instead of `FilePath` when set. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
-| `CallerIdKey` | `byte[]?` | `null` | Key for the keyed caller id hash. |
+| `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
-Each entry carries the hash of the previous entry, so changing or removing a line in the middle is detected by `VerifyAuditLog`. Someone with file access can still truncate the end or replace the whole file.
-
-Entries are shared `AuditEvent` values with the fields `Seq`, `TimeUtc`, `Component`, `Type`, `CallerId`, `CorrelationId`, `DurationMs`, `Message`, `PrevHash` and `Hash`. The message has the form `code: message`; an approved request uses code `DFP000`. Entries never contain the prompt or SQL text. Encryption is optional and off by default; the library never stores the key. With a key, the file can only be checked with `VerifyAuditLog(path, key)`. See the README section "Reading the audit log" for PowerShell and C# examples.
+An encrypted log can only be checked with the key.
 
 ### DataFenceInput class
 
@@ -273,7 +271,7 @@ Blank SQL is accepted: the SQL and schema checks are skipped and `Submit` runs n
 | `Submit` | `DataFenceResult validated` | `DataFenceResult` | `ArgumentNullException` if `validated` is null; none for refused input | Takes a result approved by `Validate` and runs it: executes the query, masks the result and writes the audit entry. The only call that touches the database. A result that was not approved, was already submitted, or came from another instance is refused (`DFP004`). |
 | `SubmitAsync` | `DataFenceResult validated`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Submit`. |
 | `EvaluateVectorDistance` | `string textPayload`, `double computedDistance`, `out string finalSanitizedText` | `bool` | `InvalidOperationException` if the `SqlGuardrails` section is disabled | Accepts a vector search match only when `computedDistance` is within `SqlGuardrails.MaxAllowedDistance`. Returns `true` with the text unchanged; otherwise returns `false`, sets a safe fallback message and reports `SVG006`. |
-| `VerifyAuditLog` (static) | `string filePath`, `byte[]? encryptionKey = null` | `bool` | None | Checks the hash chain of an audit log. `true` when every line is intact and in order; `false` when tampered with, unreadable, missing or the path is invalid. |
+| `TamperEvidentFileAuditLog.Verify` (static) | `string filePath`, `byte[]? encryptionKey = null` | `bool` | None | Checks
 | `Version` (property) | none | `string` | None | Same value as `DataFenceInfo.Version`. |
 
 Behavior:
@@ -282,7 +280,7 @@ Behavior:
 - `Variables` supplied while the `ParameterGuardrails` section is disabled are rejected (`DFP005`).
 - A refusal from the database layer or a database failure while running the query is returned with its `QIP` code. The query was submitted, so `Submitted` is true and `Approved` is false. Any other failure is returned as `DFP001`.
 - If an audit entry cannot be written, the result is withheld (`DFP001`).
-- When `AuditLogger` is enabled and has a `FilePath`, every result is logged: each violation, or `DFP000` for an approved request.
+has a `Sink`, every
 
 ### AddDataFence
 

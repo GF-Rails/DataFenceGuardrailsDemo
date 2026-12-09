@@ -83,7 +83,7 @@ namespace Demo
                                 Tests.ResultGuardrailsDemo.StartDemo();
                                 break;
                             case "8":
-                                Tests.AuditLoggerDemo.StartDemo();
+                                Tests.AuditDemo.StartDemo();
                                 break;
                             case "9":
                                 await Tests.CommonFeaturesDemo.StartDemo();

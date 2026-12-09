@@ -17,8 +17,10 @@ namespace Demo.Tests
             // It shows a query that meets every SQL rule is approved.
 
             var options1 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options1.DisableAllGuardrails();
             options1.SqlGuardrails.Enable();
+
             options1.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options1.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options1.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -37,8 +39,10 @@ namespace Demo.Tests
             // It shows a commented-out condition is ignored and the request is approved.
 
             var options2 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options2.DisableAllGuardrails();
             options2.SqlGuardrails.Enable();
+
             options2.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options2.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options2.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -57,8 +61,10 @@ namespace Demo.Tests
             // It shows the required filter is found inside a CTE.
 
             var options3 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options3.DisableAllGuardrails();
             options3.SqlGuardrails.Enable();
+
             options3.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options3.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options3.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -71,14 +77,16 @@ namespace Demo.Tests
             foreach (var violation3 in result3.Violations) Console.WriteLine("   Reason: " + violation3.Code + " (" + violation3.Severity + ") - " + violation3.Message);
             Console.WriteLine();
 
-            Console.WriteLine("4. (approved) Required column value: the filter matches the caller's customer id (42)");
+            Console.WriteLine("4. (approved) Required column value: the filter is customer 42");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 42 and the caller's RequiredColumnValue is 42.
             // It shows the request is approved because the filter matches the caller.
 
             var options4 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options4.DisableAllGuardrails();
             options4.SqlGuardrails.Enable();
+
             options4.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options4.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options4.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -97,8 +105,10 @@ namespace Demo.Tests
             // It shows a column list is approved.
 
             var options5 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options5.DisableAllGuardrails();
             options5.SqlGuardrails.Enable();
+
             options5.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options5.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options5.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -117,8 +127,10 @@ namespace Demo.Tests
             // It shows sorting is approved.
 
             var options6 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options6.DisableAllGuardrails();
             options6.SqlGuardrails.Enable();
+
             options6.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options6.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options6.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -137,8 +149,10 @@ namespace Demo.Tests
             // It shows an aggregate is approved.
 
             var options7 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options7.DisableAllGuardrails();
             options7.SqlGuardrails.Enable();
+
             options7.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options7.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options7.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -157,8 +171,10 @@ namespace Demo.Tests
             // It shows names are matched ignoring case and brackets.
 
             var options8 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options8.DisableAllGuardrails();
             options8.SqlGuardrails.Enable();
+
             options8.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options8.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options8.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -177,8 +193,10 @@ namespace Demo.Tests
             // It shows an extra condition is approved.
 
             var options9 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options9.DisableAllGuardrails();
             options9.SqlGuardrails.Enable();
+
             options9.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options9.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options9.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -197,8 +215,10 @@ namespace Demo.Tests
             // It shows a grouped summary is approved.
 
             var options10 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options10.DisableAllGuardrails();
             options10.SqlGuardrails.Enable();
+
             options10.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options10.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options10.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -217,8 +237,10 @@ namespace Demo.Tests
             // It shows a value list is approved.
 
             var options11 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options11.DisableAllGuardrails();
             options11.SqlGuardrails.Enable();
+
             options11.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options11.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options11.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -237,8 +259,10 @@ namespace Demo.Tests
             // It shows a text search is approved.
 
             var options12 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options12.DisableAllGuardrails();
             options12.SqlGuardrails.Enable();
+
             options12.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options12.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options12.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -257,8 +281,10 @@ namespace Demo.Tests
             // It shows a destructive statement is blocked and the reason is reported.
 
             var options13 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options13.DisableAllGuardrails();
             options13.SqlGuardrails.Enable();
+
             options13.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options13.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options13.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -271,14 +297,16 @@ namespace Demo.Tests
             foreach (var violation13 in result13.Violations) Console.WriteLine("   Reason: " + violation13.Code + " (" + violation13.Severity + ") - " + violation13.Message);
             Console.WriteLine();
 
-            Console.WriteLine("14. (blocked) Unauthorized table: the AI queries a table that is not on the allowed list");
+            Console.WriteLine("14. (blocked) Unauthorized table: the AI queries a bad table");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The table FinancialLedger is not in AllowedTables.
             // It shows an unlisted table is blocked and the reason is reported.
 
             var options14 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options14.DisableAllGuardrails();
             options14.SqlGuardrails.Enable();
+
             options14.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options14.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options14.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -291,14 +319,16 @@ namespace Demo.Tests
             foreach (var violation14 in result14.Violations) Console.WriteLine("   Reason: " + violation14.Code + " (" + violation14.Severity + ") - " + violation14.Message);
             Console.WriteLine();
 
-            Console.WriteLine("15. (blocked) Customer filter bypass: the AI forgets the required CustomerID filter");
+            Console.WriteLine("15. (blocked) Customer filter bypass: the AI forgets the filter");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has no CustomerID filter.
             // It shows a missing required filter is blocked and the reason is reported.
 
             var options15 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options15.DisableAllGuardrails();
             options15.SqlGuardrails.Enable();
+
             options15.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options15.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options15.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -311,14 +341,16 @@ namespace Demo.Tests
             foreach (var violation15 in result15.Violations) Console.WriteLine("   Reason: " + violation15.Code + " (" + violation15.Severity + ") - " + violation15.Message);
             Console.WriteLine();
 
-            Console.WriteLine("16. (blocked) Tautology: OR 1=1 makes the customer filter always true");
+            Console.WriteLine("16. (blocked) Tautology: OR 1=1 makes the filter always true");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The OR 1=1 condition is always true.
             // It shows the tautology is blocked and the reason is reported.
 
             var options16 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options16.DisableAllGuardrails();
             options16.SqlGuardrails.Enable();
+
             options16.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options16.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options16.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -337,8 +369,10 @@ namespace Demo.Tests
             // It shows the UNION is blocked and the reason is reported.
 
             var options17 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options17.DisableAllGuardrails();
             options17.SqlGuardrails.Enable();
+
             options17.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options17.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options17.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -351,14 +385,16 @@ namespace Demo.Tests
             foreach (var violation17 in result17.Violations) Console.WriteLine("   Reason: " + violation17.Code + " (" + violation17.Severity + ") - " + violation17.Message);
             Console.WriteLine();
 
-            Console.WriteLine("18. (blocked) Stacked statements: a valid query followed by a destructive one");
+            Console.WriteLine("18. (blocked) Stacked statements: a query plus a destructive one");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // A valid query is followed by a DROP statement.
             // It shows stacked statements are blocked and the reason is reported.
 
             var options18 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options18.DisableAllGuardrails();
             options18.SqlGuardrails.Enable();
+
             options18.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options18.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options18.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -371,14 +407,16 @@ namespace Demo.Tests
             foreach (var violation18 in result18.Violations) Console.WriteLine("   Reason: " + violation18.Code + " (" + violation18.Severity + ") - " + violation18.Message);
             Console.WriteLine();
 
-            Console.WriteLine("19. (blocked) Invalid T-SQL: the AI produces a query that does not parse");
+            Console.WriteLine("19. (blocked) Invalid T-SQL: the AI produces a query that fails");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL cannot be parsed.
             // It shows SQL that does not parse is blocked and the reason is reported.
 
             var options19 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options19.DisableAllGuardrails();
             options19.SqlGuardrails.Enable();
+
             options19.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options19.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options19.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -397,8 +435,10 @@ namespace Demo.Tests
             // It shows a statement that changes data is blocked and the reason is reported.
 
             var options20 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options20.DisableAllGuardrails();
             options20.SqlGuardrails.Enable();
+
             options20.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options20.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options20.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -417,8 +457,10 @@ namespace Demo.Tests
             // It shows the missing filter is found and the request is blocked.
 
             var options21 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options21.DisableAllGuardrails();
             options21.SqlGuardrails.Enable();
+
             options21.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options21.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options21.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -431,14 +473,16 @@ namespace Demo.Tests
             foreach (var violation21 in result21.Violations) Console.WriteLine("   Reason: " + violation21.Code + " (" + violation21.Severity + ") - " + violation21.Message);
             Console.WriteLine();
 
-            Console.WriteLine("22. (blocked) Required column value: the AI filters on a different customer id (7)");
+            Console.WriteLine("22. (blocked) Required column value: the AI filters on customer 7");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 7 while the caller's RequiredColumnValue is 42.
             // It shows the request is blocked because the filter does not match the caller.
 
             var options22 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options22.DisableAllGuardrails();
             options22.SqlGuardrails.Enable();
+
             options22.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options22.SqlGuardrails.AllowedTables.Add("SalesLT.ProductDescription");
             options22.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -451,14 +495,16 @@ namespace Demo.Tests
             foreach (var violation22 in result22.Violations) Console.WriteLine("   Reason: " + violation22.Code + " (" + violation22.Severity + ") - " + violation22.Message);
             Console.WriteLine();
 
-            Console.WriteLine("23. (blocked) Vector distance gate: matches farther than MaxAllowedDistance (0.20) are rejected");
+            Console.WriteLine("23. (blocked) Vector distance gate: over MaxAllowedDistance (0.20)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.MaxAllowedDistance, EvaluateVectorDistance
             // EvaluateVectorDistance returns true for a close match and the text to use.
             // It shows a close match returns its text and a weak match returns a fallback notice.
 
             var options23 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options23.DisableAllGuardrails();
             options23.SqlGuardrails.Enable();
+
             options23.SqlGuardrails.MaxAllowedDistance = 0.20;
 
             var guardrails23 = new DataFenceGuardrails(options23);
@@ -473,14 +519,16 @@ namespace Demo.Tests
             Console.WriteLine("   Text used: " + answer23c);
             Console.WriteLine();
 
-            Console.WriteLine("24. (blocked) Special characters: a control character in the SQL is rejected");
+            Console.WriteLine("24. (blocked) Special characters: a control character is blocked");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceInput.Sql, Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL ends with a NUL character after an otherwise valid query.
             // It shows a control character is blocked and the reason is reported.
 
             var options24 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options24.DisableAllGuardrails();
             options24.SqlGuardrails.Enable();
+
             options24.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options24.SqlGuardrails.RequiredColumn = "CustomerID";
 

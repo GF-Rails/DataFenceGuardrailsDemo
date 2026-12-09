@@ -42,8 +42,10 @@ namespace Demo.Tests
             // It shows an approved Validate does not mean the query ran, so nothing is returned.
 
             var options2 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options2.DisableAllGuardrails();
             options2.SqlGuardrails.Enable();
+
             options2.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options2.SqlGuardrails.RequiredColumn = "CustomerID";
 
@@ -61,9 +63,11 @@ namespace Demo.Tests
             // It shows a request passes with a subset of the guardrails and the query runs.
 
             var options3 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options3.DisableAllGuardrails();
             options3.SqlGuardrails.Enable();
             options3.DatabaseGuardrails.Enable();
+
             options3.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options3.SqlGuardrails.RequiredColumn = "CustomerID";
             options3.DatabaseGuardrails.Connection = Program.Connection;
@@ -77,7 +81,7 @@ namespace Demo.Tests
             foreach (var violation3 in result3.Violations) Console.WriteLine("   Reason: " + violation3.Code + " (" + violation3.Severity + ") - " + violation3.Message);
             Console.WriteLine();
 
-            Console.WriteLine("4. (approved) Required-column value matches (caller is customer 42)");
+            Console.WriteLine("4. (approved) Required-column value matches (customer 42)");
             // API: DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 42 and the caller's RequiredColumnValue is 42.
             // It shows the request is approved because the query filters on the caller.
@@ -206,16 +210,18 @@ namespace Demo.Tests
             foreach (var violation9 in result9.Violations) Console.WriteLine("   Reason: " + violation9.Code + " (" + violation9.Severity + ") - " + violation9.Message);
             Console.WriteLine();
 
-            Console.WriteLine("10. (blocked) Failures = FailureMode.All (prompt and SQL both fail)");
+            Console.WriteLine("10. (blocked) Failures = FailureMode.All (prompt and SQL fail)");
             // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.DatabaseGuardrails.Enable, DataFenceGuardrailsOptions.Failures, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.SqlGuardrails.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Failures is FailureMode.All, so every guardrail checks and reports its failure.
             // It shows one reason per failing guardrail and that nothing is submitted.
 
             var options10 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options10.DisableAllGuardrails();
             options10.PromptGuardrails.Enable();
             options10.SqlGuardrails.Enable();
             options10.DatabaseGuardrails.Enable();
+
             options10.Failures = FailureMode.All;
             options10.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options10.SqlGuardrails.RequiredColumn = "CustomerID";
@@ -239,8 +245,10 @@ namespace Demo.Tests
             var failingConnection11 = new SimulatedDatabaseConnectionObject();
             failingConnection11.Throw = true;
             var options11 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options11.DisableAllGuardrails();
             options11.DatabaseGuardrails.Enable();
+
             options11.DatabaseGuardrails.Connection = failingConnection11;
 
             var guardrails11 = new DataFenceGuardrails(options11);
@@ -253,28 +261,28 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Audit log");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.FilePath, DataFenceInput.Sql, Validate, DataFenceResult.Approved, VerifyAuditLog
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, TamperEvidentFileAuditLog, DataFenceInput.Sql, Validate, DataFenceResult.Approved, TamperEvidentFileAuditLog.Verify
             // A request is validated
             // It shows every request is written to a hash-chained file and the chain is valid.
 
             string auditFile12 = Path.Combine(Path.GetTempPath(), "datafence_demo_audit.log");
             if (File.Exists(auditFile12)) File.Delete(auditFile12);
             var options12 = new DataFenceGuardrailsOptions();
+            // Demo Only, filter guardrails that will run
             options12.DisableAllGuardrails();
             options12.SqlGuardrails.Enable();
+
             options12.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options12.AuditLogger.Enable();
-            options12.AuditLogger.FilePath = auditFile12;
+            options12.AuditLogger.Sink = new TamperEvidentFileAuditLog(auditFile12);
 
             var guardrails12 = new DataFenceGuardrails(options12);
             var input12 = new DataFenceInput { Sql = "SELECT SalesOrderID FROM SalesLT.SalesOrderHeader" };
             var result12 = guardrails12.Validate(input12);
             Console.WriteLine("   Result: " + (result12.Approved ? "APPROVED" : "BLOCKED"));
             Console.WriteLine("   Entries: " + File.ReadAllLines(auditFile12).Length);
-            Console.WriteLine("   Audit log: " + (DataFenceGuardrails.VerifyAuditLog(auditFile12) ? "CHAIN VALID" : "CHAIN BROKEN"));
+            Console.WriteLine("   Audit log: " + (TamperEvidentFileAuditLog.Verify(auditFile12) ? "CHAIN VALID" : "CHAIN BROKEN"));
             Console.WriteLine();
         }
     }
 }
-
-

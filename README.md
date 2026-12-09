@@ -131,8 +131,8 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 Every violation and every approved request is written as a shared `AuditEvent` to one destination. Choose the destination with one of two settings:
 
-- `AuditLogger.FilePath` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. Optional `EncryptionKey` is a 32-byte AES-256-GCM key that you supply.
-- `AuditLogger.Sink` is any `IAuditLog`. Use it to send events to your own log, or to share one sink instance with the other DataFence components so that all of them write into one chain. When `Sink` is set it is used instead of `FilePath`.
+- `AuditLogger.Sink = new TamperEvidentFileAuditLog(path)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional second argument is a 32-byte
+all of them write into one chain.
 
 The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
 
@@ -142,7 +142,7 @@ Set `DataFenceInput.User` to the `ClaimsPrincipal` of the caller. The caller id 
 
 ### Reading the audit log
 
-Turn the layer on and give it a file path: `options.AuditLogger.Enable(); options.AuditLogger.FilePath = @"C:\Logs\audit.log";`. The file is created on the first entry and only ever appended to.
+give it a sink: `options.AuditLogger.Enable(); options.AuditLogger.Sink = new TamperEvidentFileAuditLog(@"C:\Logs\audit.log");`.
 
 Without a key, the file is plain text with one JSON object per line. Each object has these fields:
 
@@ -175,9 +175,9 @@ foreach (string line in File.ReadLines(path))
 }
 ```
 
-Encryption is optional and off by default. To turn it on, set `AuditLogger.EncryptionKey` to a 32-byte key that you create and keep. The library never stores the key. With a key, every line is encrypted, so the file cannot be read with the examples above; you can only check it with `DataFenceGuardrails.VerifyAuditLog(path, key)`. If you lose the key, the file can no longer be verified or continued.
+pass a 32-byte key that you create and keep as the second argument of `new TamperEvidentFileAuditLog(path, key)`.`TamperEvidentFileAuditLog.Verify(path, key)`
 
-Verify a file at any time with `DataFenceGuardrails.VerifyAuditLog(path)` (or `(path, key)` for an encrypted file). It returns `false` if any entry was edited, deleted or reordered, or if the key is wrong.
+`TamperEvidentFileAuditLog.Verify(path)`
 
 ## Rule codes
 
@@ -340,7 +340,7 @@ Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so tho
 
 Runtime checks return blocked results rather than throwing. These exceptions are deliberate:
 
-- Setup mistakes: null options, invalid rule codes, duplicate or reserved custom rule codes, `MaxRows` below 1, an `EncryptionKey` that is not 32 bytes, invalid `Define(...)` arguments.
+an audit encryption key that is not 32 bytes
 - `OperationCanceledException` when the caller cancels `DataFenceGuardrails.SubmitAsync`.
 
 ## Demo and tests
@@ -383,4 +383,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.6
+Release version: 1.0.7
