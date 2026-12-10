@@ -131,7 +131,7 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 Every violation and every approved request is written as a shared `AuditEvent` to one destination. Choose the destination with one of two settings:
 
-- `AuditLogger.Sink = new TamperEvidentFileAuditLog(path)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional second argument is a 32-byte
+- `AuditLogger.Sink = new AuditLog(path, AuditLogMode.Append, tamperEvident: true)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional encryptionKey argument is a 32-byte
 all of them write into one chain.
 
 The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
@@ -142,13 +142,28 @@ Set `DataFenceInput.User` to the `ClaimsPrincipal` of the caller. The caller id 
 
 ### Reading the audit log
 
-give it a sink: `options.AuditLogger.Enable(); options.AuditLogger.Sink = new TamperEvidentFileAuditLog(@"C:\Logs\audit.log");`.
+To keep the audit events in a file, give the audit layer an `AuditLog` as its sink:
 
-Without a key, the file is plain text with one JSON object per line. Each object has these fields:
+```csharp
+options.AuditLogger.Enable();
+var log = new AuditLog(@"C:\Logs\audit.log", AuditLogMode.Append);
+options.AuditLogger.Sink = log;
+```
+
+Read the entries back with the methods of `AuditLog`:
+
+```csharp
+foreach (var entry in log.Read())
+	Console.WriteLine(entry.Number + " " + entry.Type + " " + entry.Message);
+```
+
+`Read(type)` returns the entries of one type, `Find("text")` the entries that mention a text such as a rule code or a correlation id, `Get(number)` one entry, `First(count)` and `Last(count)` the oldest and newest entries, and `Count()` the number of entries. `Write("note")` adds a note of your own. `AuditLogMode.Append` continues an existing file and `AuditLogMode.Create` starts a new one.
+
+Each `AuditEntry` has these fields:
 
 | Field | Meaning |
 |---|---|
-| `Seq` | Entry number, starting at 1 and increasing by 1. |
+| `Number` | Entry number, starting at 1 and increasing by 1. |
 | `TimeUtc` | When the event happened, in UTC. |
 | `Component` | The layer that reported the event. |
 | `Type` | `Violation` or `Event`. |
@@ -156,28 +171,8 @@ Without a key, the file is plain text with one JSON object per line. Each object
 | `CorrelationId` | The correlation id described above. |
 | `DurationMs` | Duration in milliseconds. |
 | `Message` | The rule code and what happened, for example `SVG007: message`. `DFP000` means an approved request. |
-| `PrevHash` | Hash of the previous entry (a fixed start value for the first entry). |
-| `Hash` | Hash of this entry, which includes `PrevHash`. |
 
-PowerShell:
-
-```powershell
-Get-Content C:\Logs\audit.log | ForEach-Object { $_ | ConvertFrom-Json } | Format-Table Seq, TimeUtc, Component, Type, CallerId, Message
-```
-
-C#:
-
-```csharp
-foreach (string line in File.ReadLines(path))
-{
-	using JsonDocument entry = JsonDocument.Parse(line);
-	Console.WriteLine(entry.RootElement.GetProperty("Type").GetString() + " " + entry.RootElement.GetProperty("Message").GetString());
-}
-```
-
-pass a 32-byte key that you create and keep as the second argument of `new TamperEvidentFileAuditLog(path, key)`.`TamperEvidentFileAuditLog.Verify(path, key)`
-
-`TamperEvidentFileAuditLog.Verify(path)`
+Create the log with `tamperEvident: true` to chain every line to the previous one with a hash. `Verify()` then returns `true` when the whole chain is intact, and `false` when a line was edited, deleted or swapped, or when the file is missing or damaged. To encrypt every line, pass a 32-byte key that you create and keep as the `encryptionKey` argument of `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)`. `Verify()` on a log opened without the key returns `false`. A tamper-evident log is tamper-evident, not immutable or tamper-proof, and it reduces risk.
 
 ## Rule codes
 
@@ -349,8 +344,8 @@ The customer download includes a demo: a console application (the `DataFenceGuar
 
 | Menu | Shows |
 |---|---|
-| 1 | Quick Start: setup once, then Process each AI request. One prompt
-| 2 to 8 | One item per guardrail: PromptGuardrails, SqlGuardrails, SchemaGuardrails, ParameterGuardrails, DatabaseGuardrails, ResultGuardrails and AuditLogger. |
+| 1 | Quick Start: setup once, then validate and submit each AI request. |
+| 2 to 8 |
 | 9 | Common Features that apply to all guardrails: severity overrides, disabling rules, callbacks, and the other shared settings. |
 | 10 | DataFenceGuardrails: every layer in one call (`Validate` then `Submit`), with failures, options and audit. |
 | 11 | Manage License: activate, deactivate and About License (the version and support report). |
@@ -383,4 +378,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.7
+Release version: 1.0.9

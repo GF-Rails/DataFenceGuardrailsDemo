@@ -98,7 +98,7 @@ Static class in namespace `DataFence.Guardrails` that identifies the build in us
 | `Runtime` | none | `string` | None | The .NET runtime the application is running on. |
 | `LicenseStatus` | none | `string` | None | `Unlicensed`, `Trial` or `Licensed`. |
 | `Description` | none | `string` | None | One line such as `DataFence Guardrails 1.0.0 (.NET 8.0.x)`. |
-license status and the version
+| `Report()` | none | `string` | None | A text report for support: product, version, company, copyright, runtime, license status and the version of every DataFence DLL, flagging a `MISMATCH` or a `NOT FOUND` DLL. |
 
 `DataFenceGuardrails.Version` (instance property, `string`) returns the same value as `DataFenceInfo.Version`.
 
@@ -110,7 +110,7 @@ The license is activated once on each developer computer, in the demo's Manage L
 
 ### DataFenceGuardrailsOptions
 
-, no `AuditLogger.Sink`)
+All settings, organized by layer. Every layer is on by default. An enabled layer with nothing configured (no tables, no `AuditLogger.Sink`) passes everything through.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -118,7 +118,7 @@ The license is activated once on each developer computer, in the demo's Manage L
 | `PromptGuardrails` | `PromptSection` | on | Prompt checks (LQF rules). |
 | `SqlGuardrails` | `SqlSection` | on | SQL checks (SVG rules). |
 | `SchemaGuardrails` | `SchemaSection` | on | Table allowlist (SCR rules). Columns are not checked. |
-| `ParameterGuardrails`
+| `ParameterGuardrails` | `ParametersSection` | on | Typed parameters (PSN rules). |
 | `DatabaseGuardrails` | `DatabaseSection` | on | Database access (QIP rules). |
 | `ResultGuardrails` | `ResultSection` | on | Result masking (DRS rules). |
 | `AuditLogger` | `AuditSection` | on | Audit log. |
@@ -155,14 +155,14 @@ Every section (`PromptSection`, `SqlSection`, `SchemaSection`, `ParametersSectio
 | `DeobfuscateInput` | `bool` | `false` | Undoes leetspeak and spaced-out letters before matching. |
 | `Classifier` | `Func<string, CancellationToken, Task<bool>>?` | `null` | Optional classifier; returns `true` for an attack. A `true` result, an exception or a timeout rejects the prompt (`LQF025`). |
 | `ClassifierTimeout` | `TimeSpan` | 2 seconds | Longest time the classifier may take. |
-| `BlockedKeywords` | `List<string>` | empty |
-The code must not start with `LQF` (reserved for built-in rules) and must not already be used. A bad code or pattern throws `ArgumentException`.
+| `BlockedKeywords` | `List<string>` | empty | Words that are never allowed in a prompt (`LQF008`). |
+`string? message = null` | n/a | Adds your own
 
 ### SqlSection
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-Comparison ignores case, brackets and quotes. Schema-qualified matching is strict: a table in any schema other than `dbo` must be written with its schema in both the query and this list, and a name without its schema or with a different schema is rejected (`SVG003`). Exception: `dbo` is optional, so `Orders` and `dbo.Orders` are the same table. Use the same names in `SchemaGuardrails` tables. |
+| `AllowedTables` | `List<string>` | empty | Tables the SQL may read. Comparison ignores case, brackets and quotes. Schema-qualified matching is strict: a table in any schema other than `dbo` must be written with its schema in both the query and this list, and a name without its schema or with a different schema is rejected (`SVG003`). Exception: `dbo` is optional, so `Orders` and `dbo.Orders` are the same table. Use the same names in `SchemaGuardrails` tables. |
 | `RequiredColumn` | `string` | `"CustomerID"` | Column every query must filter on. |
 | `MaxAllowedDistance` | `double` | `0.35` | Largest vector distance accepted by `EvaluateVectorDistance`. |
 
@@ -228,11 +228,11 @@ Other data, such as email addresses, phone numbers and dates of birth, is not de
 
 ### AuditSection
 
-`options.AuditLogger` is the audit layer. AgentShield, OutputGuard and RagGuard take their audit destination as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `TamperEvidentFileAuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
+`options.AuditLogger` is the audit layer. AgentShield, OutputGuard and RagGuard take their audit destination as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `AuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Sink` | `IAuditLog?` | `null` | The audit destination, for example `new TamperEvidentFileAuditLog(path, key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
+| `Sink` | `IAuditLog?` | `null` | The audit destination, for example `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
 | `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
@@ -266,12 +266,11 @@ Creating and reusing inputs and results:
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
 | `DataFenceGuardrails` (constructor) | `DataFenceGuardrailsOptions options` | n/a | `ArgumentNullException` if `options` is null | Copies the options and creates each layer from the sections that are enabled. Later changes to the options object do not affect the guard; create a new guard to apply them. |
-Blank SQL is accepted: the SQL and schema checks are skipped and `Submit` runs nothing.
+| `Validate` | `DataFenceInput input` | `DataFenceResult` | `ArgumentNullException` if `input` is null; none for refused input | Runs the turned-on checks (prompt, SQL, schema, parameters) on the values set in the input. Never touches the database. Blank SQL is accepted: the SQL and schema checks are skipped and `Submit` runs nothing. |
 | `ValidateAsync` | `DataFenceInput input`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Validate`. Does not block a thread while it waits for the audit log. |
 | `Submit` | `DataFenceResult validated` | `DataFenceResult` | `ArgumentNullException` if `validated` is null; none for refused input | Takes a result approved by `Validate` and runs it: executes the query, masks the result and writes the audit entry. The only call that touches the database. A result that was not approved, was already submitted, or came from another instance is refused (`DFP004`). |
 | `SubmitAsync` | `DataFenceResult validated`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Submit`. |
 | `EvaluateVectorDistance` | `string textPayload`, `double computedDistance`, `out string finalSanitizedText` | `bool` | `InvalidOperationException` if the `SqlGuardrails` section is disabled | Accepts a vector search match only when `computedDistance` is within `SqlGuardrails.MaxAllowedDistance`. Returns `true` with the text unchanged; otherwise returns `false`, sets a safe fallback message and reports `SVG006`. |
-| `TamperEvidentFileAuditLog.Verify` (static) | `string filePath`, `byte[]? encryptionKey = null` | `bool` | None | Checks
 | `Version` (property) | none | `string` | None | Same value as `DataFenceInfo.Version`. |
 
 Behavior:
@@ -280,7 +279,7 @@ Behavior:
 - `Variables` supplied while the `ParameterGuardrails` section is disabled are rejected (`DFP005`).
 - A refusal from the database layer or a database failure while running the query is returned with its `QIP` code. The query was submitted, so `Submitted` is true and `Approved` is false. Any other failure is returned as `DFP001`.
 - If an audit entry cannot be written, the result is withheld (`DFP001`).
-has a `Sink`, every
+- When `options.AuditLogger` has a `Sink`, `Submit` writes the events to it. Read and check the log with the `AuditLog` that you assigned (`Read`, `Find`, `Count`, `Verify`).
 
 ### AddDataFence
 

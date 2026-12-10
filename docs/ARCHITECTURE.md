@@ -81,8 +81,8 @@ The database layer is the only layer that can reach a database. Every other laye
 
 - `SqlGuardrails` and `SchemaGuardrails` parse SQL in memory.
 - `ParameterGuardrails` only builds parameter objects.
-- `AuditLogger` writes only to the destination you give it (`Sink`), for example a `TamperEvidentFileAuditLog` file.
-- `DataFenceGuardrails` reaches
+- `AuditLogger` writes only to the destination you give it (`Sink`), for example an `AuditLog` file.
+- `DataFenceGuardrails` reaches the database only through the database layer, in `Submit`, using the connection you supply.
 
 To guarantee that no database is reached, set `options.DatabaseGuardrails.DisableDatabaseAccess = true`; every entry point then fails with `QIP008`. Alternatively, call only `Validate` and run the checked SQL yourself.
 
@@ -92,7 +92,7 @@ To guarantee that no database is reached, set `options.DatabaseGuardrails.Disabl
 - A rule that times out is rejected. For `PromptGuardrails`, this is reported as a Critical `LQF006` event; disabling it only silences the report, because input that could not be evaluated is never treated as safe.
 - `ResultGuardrails` returns no data when a scan fails, and masks the whole cell when a pattern times out.
 - `DataFenceGuardrails` withholds the result if an audit entry cannot be written.
-- Hostile characters are rejected before any other check: control characters (except tab, line feed and carriage return), lone surrogates, bidirectional overrides and line or paragraph separators (`LQF010`, `SVG010`, `PSN009`). They can hide an attack from a reader or a filter. Zero-width spaces, joiners, word joiners, byte-order marks and left-to-right/right-to-left marks are common in pasted web text and many languages in many languages, so they pass unless `AllowFormattingCharacters` is `false`; parameter values may also allow control characters with `AllowControlCharacters`.
+many languages
 - Runtime checks return blocked results rather than throwing, except for the deliberate exceptions listed in [API.md](API.md).
 
 ## Limits and recommendations
@@ -101,7 +101,7 @@ To guarantee that no database is reached, set `options.DatabaseGuardrails.Disabl
   No model is included.
 - Use a least-privilege database login so that the database itself limits what any query can do.
 - `AuditLogger` is tamper-evident, not immutable: someone with file access can still truncate the end or replace the whole file. Encryption (optional, key supplied by you and never stored by the library) hides the whole line.
-- An encrypted log cannot be read in an editor and can only be checked with `TamperEvidentFileAuditLog.Verify(path, key)`. Keep the key outside the log; a lost key means the file can no longer be verified or continued.
+- An encrypted log cannot be read in an editor and can only be checked with `AuditLog.Verify()` on a log opened with the key. Keep the key outside the log; a lost key means the file can no longer be verified or continued.
 - Events never carry the prompt or SQL text. The caller id comes from `DataFenceInput.User` (hashed by default, `anonymous` when absent). A failing destination withholds the result.
 - Audit is set up differently from AgentShield, OutputGuard and RagGuard. Those take the audit destination as a constructor argument. DataFenceGuardrails is built from layers, each with its own section and `Enable()`/`Disable()`, so the destination is set with `options.AuditLogger.Sink`. The destination type, file format, caller id handling and `Verify` call are the same in all four.
 - Instances are thread-safe once configured; configure options before sharing an instance.

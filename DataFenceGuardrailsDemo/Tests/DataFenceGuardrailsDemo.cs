@@ -1,4 +1,4 @@
-﻿// DataFenceComponents Copyright (c) 2026 All rights reserved.
+// DataFenceComponents Copyright (c) 2026 All rights reserved.
 
 using System.Data;
 using DataFence.Guardrails;
@@ -261,7 +261,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Audit log");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, TamperEvidentFileAuditLog, DataFenceInput.Sql, Validate, DataFenceResult.Approved, TamperEvidentFileAuditLog.Verify
+            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails.Enable, DataFenceGuardrailsOptions.SqlGuardrails.AllowedTables, DataFenceGuardrailsOptions.AuditLogger.Enable, DataFenceGuardrailsOptions.AuditLogger.Sink, AuditLog, DataFenceInput.Sql, Validate, DataFenceResult.Approved, AuditLog.Verify
             // A request is validated
             // It shows every request is written to a hash-chained file and the chain is valid.
 
@@ -274,14 +274,15 @@ namespace Demo.Tests
 
             options12.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
             options12.AuditLogger.Enable();
-            options12.AuditLogger.Sink = new TamperEvidentFileAuditLog(auditFile12);
+            var auditLog12 = new AuditLog(auditFile12, AuditLogMode.Create, tamperEvident: true);
+            options12.AuditLogger.Sink = auditLog12;
 
             var guardrails12 = new DataFenceGuardrails(options12);
             var input12 = new DataFenceInput { Sql = "SELECT SalesOrderID FROM SalesLT.SalesOrderHeader" };
             var result12 = guardrails12.Validate(input12);
             Console.WriteLine("   Result: " + (result12.Approved ? "APPROVED" : "BLOCKED"));
             Console.WriteLine("   Entries: " + File.ReadAllLines(auditFile12).Length);
-            Console.WriteLine("   Audit log: " + (TamperEvidentFileAuditLog.Verify(auditFile12) ? "CHAIN VALID" : "CHAIN BROKEN"));
+            Console.WriteLine("   Audit log: " + (auditLog12.Verify() ? "CHAIN VALID" : "CHAIN BROKEN"));
             Console.WriteLine();
         }
     }
