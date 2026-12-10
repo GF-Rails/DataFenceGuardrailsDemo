@@ -1,4 +1,4 @@
-# DataFence Guardrails - Architecture
+﻿# DataFence Guardrails - Architecture
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -81,7 +81,7 @@ The database layer is the only layer that can reach a database. Every other laye
 
 - `SqlGuardrails` and `SchemaGuardrails` parse SQL in memory.
 - `ParameterGuardrails` only builds parameter objects.
-- `AuditLogger` writes only to the destination you give it (`Sink`), for example an `AuditLog` file.
+- `AuditLogger` writes only to the destination you give it (`AuditLog`), for example an `AuditLog` file.
 - `DataFenceGuardrails` reaches the database only through the database layer, in `Submit`, using the connection you supply.
 
 To guarantee that no database is reached, set `options.DatabaseGuardrails.DisableDatabaseAccess = true`; every entry point then fails with `QIP008`. Alternatively, call only `Validate` and run the checked SQL yourself.
@@ -103,7 +103,7 @@ many languages
 - `AuditLogger` is tamper-evident, not immutable: someone with file access can still truncate the end or replace the whole file. Encryption (optional, key supplied by you and never stored by the library) hides the whole line.
 - An encrypted log cannot be read in an editor and can only be checked with `AuditLog.Verify()` on a log opened with the key. Keep the key outside the log; a lost key means the file can no longer be verified or continued.
 - Events never carry the prompt or SQL text. The caller id comes from `DataFenceInput.User` (hashed by default, `anonymous` when absent). A failing destination withholds the result.
-- Audit is set up differently from AgentShield, OutputGuard and RagGuard. Those take the audit destination as a constructor argument. DataFenceGuardrails is built from layers, each with its own section and `Enable()`/`Disable()`, so the destination is set with `options.AuditLogger.Sink`. The destination type, file format, caller id handling and `Verify` call are the same in all four.
+- Audit is set up differently from AgentShield, OutputGuard and RagGuard. Those take the audit destination as a constructor argument. DataFenceGuardrails is built from layers, each with its own section and `Enable()`/`Disable()`, so the destination is set with `options.AuditLogger.AuditLog`. The destination type, file format, caller id handling and `Verify` call are the same in all four.
 - Instances are thread-safe once configured; configure options before sharing an instance.
 
 There is one Validate method. It takes a DataFenceInput that holds the values of one request (Prompt, Sql, Variables, RequiredColumnValue, CorrelationId). Options hold the shared settings and the input holds the per-request values, so no call needs null or named arguments. A value that no turned-on layer uses would go unchecked, so it is rejected (DFP005).

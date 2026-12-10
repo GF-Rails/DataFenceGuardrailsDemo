@@ -121,7 +121,7 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 ### What gets masked and how to extend it
 
-- **Detected by value (any column):** Luhn-valid card numbers (`DRS001`), US social security numbers in the `NNN-NN-NNNN` format (`DRS002`) and API keys, tokens and private keys (`DRS003`). Only the matching text is replaced; the rest of the cell is kept. For example, `Card 4111 1111 1111 1111` is returned as `Card ***`.
+and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. Card numbers and SSNs must stand alone, not be part of a longer number or word. Only the matching text is replaced;
 - **Detected by column name:** a column whose name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` is masked completely (`DRS004`). The match ignores case, spaces, underscores and hyphens.
 - **Not detected by value:** all other data, such as email addresses, phone numbers, dates of birth and addresses. To mask it, add its column name: `options.ResultGuardrails.SensitiveColumnNames.Add("DateOfBirth");`. The whole column is then masked.
 - **Mask text:** `options.ResultGuardrails.MaskText` (default `***`) is the single replacement used for everything that is masked, including whole columns.
@@ -131,7 +131,7 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 Every violation and every approved request is written as a shared `AuditEvent` to one destination. Choose the destination with one of two settings:
 
-- `AuditLogger.Sink = new AuditLog(path, AuditLogMode.Append, tamperEvident: true)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional encryptionKey argument is a 32-byte
+- `AuditLogger.AuditLog = new AuditLog(path, AuditLogMode.Append, tamperEvident: true)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional encryptionKey argument is a 32-byte
 all of them write into one chain.
 
 The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
@@ -147,7 +147,7 @@ To keep the audit events in a file, give the audit layer an `AuditLog` as its si
 ```csharp
 options.AuditLogger.Enable();
 var log = new AuditLog(@"C:\Logs\audit.log", AuditLogMode.Append);
-options.AuditLogger.Sink = log;
+options.AuditLogger.AuditLog = log;
 ```
 
 Read the entries back with the methods of `AuditLog`:
@@ -378,4 +378,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.0.9
+Release version: 1.1.0

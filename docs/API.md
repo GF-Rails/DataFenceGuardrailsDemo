@@ -1,4 +1,4 @@
-# DataFence Guardrails - API Reference
+﻿# DataFence Guardrails - API Reference
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -110,7 +110,7 @@ The license is activated once on each developer computer, in the demo's Manage L
 
 ### DataFenceGuardrailsOptions
 
-All settings, organized by layer. Every layer is on by default. An enabled layer with nothing configured (no tables, no `AuditLogger.Sink`) passes everything through.
+All settings, organized by layer. Every layer is on by default. An enabled layer with nothing configured (no tables, no `AuditLogger.AuditLog`) passes everything through.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -221,7 +221,7 @@ What is masked:
 |---|---|---|
 | By value, any column | `DRS001` | Luhn-valid payment card numbers (13 to 19 digits, optional spaces or dashes). |
 | By value, any column | `DRS002` | US social security numbers in the `NNN-NN-NNNN` format. Numbers without dashes are not detected. |
-| By value, any column | `DRS003` | API keys, tokens and private keys. |
+| By value, any column | `DRS003` | Secrets: bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. |
 | By column name | `DRS004` | The whole column when its name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` (ignoring case, spaces, underscores and hyphens), or a fragment you add to `SensitiveColumnNames`. |
 
 Other data, such as email addresses, phone numbers and dates of birth, is not detected by value. Add its column name to `SensitiveColumnNames` to mask it.
@@ -232,7 +232,7 @@ Other data, such as email addresses, phone numbers and dates of birth, is not de
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Sink` | `IAuditLog?` | `null` | The audit destination, for example `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
+| `AuditLog` | `IAuditLog?` | `null` | The audit destination, for example `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
 | `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
@@ -279,7 +279,7 @@ Behavior:
 - `Variables` supplied while the `ParameterGuardrails` section is disabled are rejected (`DFP005`).
 - A refusal from the database layer or a database failure while running the query is returned with its `QIP` code. The query was submitted, so `Submitted` is true and `Approved` is false. Any other failure is returned as `DFP001`.
 - If an audit entry cannot be written, the result is withheld (`DFP001`).
-- When `options.AuditLogger` has a `Sink`, `Submit` writes the events to it. Read and check the log with the `AuditLog` that you assigned (`Read`, `Find`, `Count`, `Verify`).
+- When `options.AuditLogger` has a `AuditLog`, `Submit` writes the events to it. Read and check the log with the `AuditLog` that you assigned (`Read`, `Find`, `Count`, `Verify`).
 
 ### AddDataFence
 
@@ -577,7 +577,7 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 |---|---|---|---|
 | `DRS001` | Critical | A Luhn-valid card number was masked. | Review why the query returns it. |
 | `DRS002` | Critical | A US social security number was masked. | Review the query. |
-| `DRS003` | Critical | An API key, token or private key was masked. | Review the query. |
+| An API key, token or private key was masked. |
 | `DRS004` | Warning | A column with a sensitive name was masked. | Informational. |
 | `DRS005` | Critical | A pattern timed out, so the whole cell was masked. | Investigate the data. |
 | `DRS006` | Critical | The scan failed unexpectedly; no data is returned. | Treat as an error. |
