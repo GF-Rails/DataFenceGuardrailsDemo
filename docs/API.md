@@ -1,4 +1,4 @@
-﻿# DataFence Guardrails - API Reference
+# DataFence Guardrails - API Reference
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -228,7 +228,7 @@ Other data, such as email addresses, phone numbers and dates of birth, is not de
 
 ### AuditSection
 
-`options.AuditLogger` is the audit layer. AgentShield, OutputGuard and RagGuard take their audit destination as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `AuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
+`options.AuditLogger` is the audit layer. AgentShield and OutputGuard take their audit destination in their options (`AuditLog`), and RagGuard takes it as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `AuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -577,7 +577,7 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 |---|---|---|---|
 | `DRS001` | Critical | A Luhn-valid card number was masked. | Review why the query returns it. |
 | `DRS002` | Critical | A US social security number was masked. | Review the query. |
-| An API key, token or private key was masked. |
+| `DRS003` | Critical | An API key, token or private key was masked. | Review the query. |
 | `DRS004` | Warning | A column with a sensitive name was masked. | Informational. |
 | `DRS005` | Critical | A pattern timed out, so the whole cell was masked. | Investigate the data. |
 | `DRS006` | Critical | The scan failed unexpectedly; no data is returned. | Treat as an error. |

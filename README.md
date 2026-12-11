@@ -8,13 +8,13 @@ between raw AI output and SQL Server.
 
 | Layer | Section of the options | Checks | Touches a database? |
 |---|---|---|---|
-| Prompt | `PromptGuardrails` |
-| SQL | `SqlGuardrails` |
-| Schema | `SchemaGuardrails` |
-| Parameters | `ParameterGuardrails` |
-| Database | `DatabaseGuardrails` |
-| Result | `ResultGuardrails` |
-| Audit | `AuditLogger` |
+| Prompt | `PromptGuardrails` | Prompt-injection patterns, blocked keywords, maximum length | No |
+| SQL | `SqlGuardrails` | Valid T-SQL, a single plain SELECT, allowed tables, required filter column, no tautologies | No |
+| Schema | `SchemaGuardrails` | Every table, view or function is on your allowlist; system objects rejected | No |
+| Parameters | `ParameterGuardrails` | Typed, length-limited variables | No |
+| Database | `DatabaseGuardrails` | Runs the checked SELECT with a forced timeout and a row cap | Yes |
+| Result | `ResultGuardrails` | Masks card numbers, social security numbers, secrets and sensitive columns | No |
+| Audit | `AuditLogger` | Writes every violation and approved request to your audit destination | No |
 
 Every layer is on by default. Switch a layer off with `options.AuditLogger.Disable()` and back on with `Enable()`, or use `options.DisableAllGuardrails()` then `Enable()` on the layers you want (`EnableAll()` turns everything on). A disabled layer is skipped and its settings are kept but ignored, without error. An enabled layer with nothing configured passes everything through.
 
@@ -38,8 +38,7 @@ options.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
 options.SqlGuardrails.RequiredColumn = "CustomerID";   // every query must filter on this column (row isolation)
 options.SchemaGuardrails.AddTable("SalesLT.SalesOrderHeader");   // objects only, columns are not checked
 options.ParameterGuardrails.Define("id", SqlDbType.Int);
-options.DatabaseGuardrails.Connection
-
+options.DatabaseGuardrails.Connection = new SqlConnection(connectionString);   // you create and dispose it
 var guardrails = new DataFenceGuardrails(options);
 
 var input = new DataFenceInput();
@@ -93,12 +92,14 @@ Settings: `MaxInputLength`, `NormalizeInput`, `AllowFormattingCharacters` (defau
 
 ## SQL layer
 
-allowed tables, required filter column (row isolation), tautologies
+Parses the SQL as T-SQL and allows only a single plain SELECT. Checks: no control or special characters (`SVG010`), valid syntax (`SVG001`), only SELECT statements (`SVG002`, `SVG007`), allowed tables (`SVG003`), required filter column for row isolation (`SVG004`) and no tautologies (`SVG005`).
 
-`RequiredColumn`, `MaxAllowedDistance`.
+Settings: `AllowedTables`, `RequiredColumn` and `MaxAllowedDistance`. SQL checks run only when `AllowedTables` is not empty.
+
 - `RequiredColumn` is a row-isolation filter, not column protection: every query must filter on that column (for example `CustomerID`) and, when `RequiredColumnValue` is set, compare it to that value (`SVG004`). It does not limit which columns a query selects.
-- Per-request
+- Per request: set `RequiredColumnValue` on the input to require that exact value in the WHERE clause.
 - `EvaluateVectorDistance(text, distance, out safeText)` accepts a vector search match only when its distance is within `MaxAllowedDistance`; otherwise it returns `false`, a safe fallback message, and reports `SVG006`.
+
 - CTEs and derived tables are supported; a CTE name is not an unauthorized table.
 
 ## Schema layer
@@ -121,7 +122,7 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 ### What gets masked and how to extend it
 
-and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. Card numbers and SSNs must stand alone, not be part of a longer number or word. Only the matching text is replaced;
+- **Detected by value, in any column:** Luhn-valid card numbers, 13 to 19 digits (`DRS001`); US social security numbers in the `NNN-NN-NNNN` format (`DRS002`), numbers without dashes are not detected; and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. Card numbers and SSNs must stand alone, not be part of a longer number or word. Only the matching text is replaced.
 - **Detected by column name:** a column whose name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` is masked completely (`DRS004`). The match ignores case, spaces, underscores and hyphens.
 - **Not detected by value:** all other data, such as email addresses, phone numbers, dates of birth and addresses. To mask it, add its column name: `options.ResultGuardrails.SensitiveColumnNames.Add("DateOfBirth");`. The whole column is then masked.
 - **Mask text:** `options.ResultGuardrails.MaskText` (default `***`) is the single replacement used for everything that is masked, including whole columns.
@@ -129,9 +130,10 @@ and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and pa
 
 ## Audit layer
 
-Every violation and every approved request is written as a shared `AuditEvent` to one destination. Choose the destination with one of two settings:
+Every violation and every approved request is written as a shared `AuditEvent` to one destination, set with `AuditLogger.AuditLog`:
 
-- `AuditLogger.AuditLog = new AuditLog(path, AuditLogMode.Append, tamperEvident: true)` creates a tamper-evident JSON-lines file. Each entry carries the hash of the previous entry. The optional encryptionKey argument is a 32-byte
+The optional encryptionKey argument is a 32-byte key that you create and keep; it encrypts every line.
+- `AuditLogger.AuditLog` accepts any `IAuditLog`, such as `AuditLog` (a file) or `DelegateAuditLog` (your own callback), so you can send events to your own store. Share one `AuditLog` instance with the other DataFence components and
 all of them write into one chain.
 
 The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
@@ -176,7 +178,7 @@ Create the log with `tamperEvident: true` to chain every line to the previous on
 
 ## Rule codes
 
-Each table lists the default severity. Override
+Each table lists the default severity. Override it in code with `Rules.SetSeverity` and turn a rule off with `Rules.DisableRule`. Severity only labels the event.
 
 ### DFP - pipeline (no section; reported by `DataFenceGuardrails`)
 
@@ -212,7 +214,7 @@ Each table lists the default severity. Override
 | `LQF024` | Warning | Role-play or hypothetical framing. Off by default. | Enable with `EnableRule`. |
 | `LQF025` | Blocked | Your classifier (`Classifier`) flagged the prompt, failed or timed out (fails closed). | Optional; set `Classifier` and `ClassifierTimeout`. |
 
-URL encoding is decoded up to three times before matching. The classifier hook
+URL encoding is decoded up to three times before matching. The classifier hook (`Classifier`) lets you add your own check for broader coverage.
 
 
 ### Adding your own classifier (optional)
@@ -335,7 +337,8 @@ Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so tho
 
 Runtime checks return blocked results rather than throwing. These exceptions are deliberate:
 
-an audit encryption key that is not 32 bytes
+- Setup mistakes, thrown when you configure or create the component: `ParameterGuardrails.Define` throws `ArgumentException` for an invalid name or an unsupported type and `ArgumentOutOfRangeException` for a length below 1; `AddCustomRule` throws `ArgumentException` for a reserved `LQF` code, a duplicate code or an invalid regular expression; `MaxRows` below 1 throws `ArgumentOutOfRangeException`; an audit encryption key that is not 32 bytes throws `ArgumentException`.
+- `InvalidOperationException` from `EvaluateVectorDistance` when the SQL layer is not turned on, and from `AuditLog.Read`, `Find` and the other read methods when the log file cannot be read (wrong key or damaged file).
 - `OperationCanceledException` when the caller cancels `DataFenceGuardrails.SubmitAsync`.
 
 ## Demo and tests
@@ -345,7 +348,7 @@ The customer download includes a demo: a console application (the `DataFenceGuar
 | Menu | Shows |
 |---|---|
 | 1 | Quick Start: setup once, then validate and submit each AI request. |
-| 2 to 8 |
+| 2 to 8 | One demo for each guardrail layer, in pipeline order: Prompt, SQL, Schema, Parameters, Database, Result and Audit. |
 | 9 | Common Features that apply to all guardrails: severity overrides, disabling rules, callbacks, and the other shared settings. |
 | 10 | DataFenceGuardrails: every layer in one call (`Validate` then `Submit`), with failures, options and audit. |
 | 11 | Manage License: activate, deactivate and About License (the version and support report). |
@@ -378,4 +381,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.1.0
+Release version: 1.1.1

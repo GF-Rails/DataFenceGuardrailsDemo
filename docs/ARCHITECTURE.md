@@ -1,4 +1,4 @@
-﻿# DataFence Guardrails - Architecture
+# DataFence Guardrails - Architecture
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -92,7 +92,7 @@ To guarantee that no database is reached, set `options.DatabaseGuardrails.Disabl
 - A rule that times out is rejected. For `PromptGuardrails`, this is reported as a Critical `LQF006` event; disabling it only silences the report, because input that could not be evaluated is never treated as safe.
 - `ResultGuardrails` returns no data when a scan fails, and masks the whole cell when a pattern times out.
 - `DataFenceGuardrails` withholds the result if an audit entry cannot be written.
-many languages
+- PromptGuardrails has limited multilingual coverage and does not cover many languages (see LQF023).
 - Runtime checks return blocked results rather than throwing, except for the deliberate exceptions listed in [API.md](API.md).
 
 ## Limits and recommendations
