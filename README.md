@@ -124,9 +124,9 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 
 - **Detected by value, in any column:** Luhn-valid card numbers, 13 to 19 digits (`DRS001`); US social security numbers in the `NNN-NN-NNNN` format (`DRS002`), numbers without dashes are not detected; and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. Card numbers and SSNs must stand alone, not be part of a longer number or word. Only the matching text is replaced.
 - **Detected by column name:** a column whose name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` is masked completely (`DRS004`). The match ignores case, spaces, underscores and hyphens.
-- **Not detected by value:** all other data, such as email addresses, phone numbers, dates of birth and addresses. To mask it, add its column name: `options.ResultGuardrails.SensitiveColumnNames.Add("DateOfBirth");`. The whole column is then masked.
-- **Mask text:** `options.ResultGuardrails.MaskText` (default `***`) is the single replacement used for everything that is masked, including whole columns.
-- **Turning detectors off:** `options.ResultGuardrails.Rules.DisableRule("DRS002");` turns off one detector. `options.ResultGuardrails.Disable();` turns off the whole layer.
+- **Optional detectors:** email (`DRS008`), phone (`DRS009`) and date of birth (`DRS010`) are off by default. Set, for example, `options.ResultGuardrails.Email = SensitiveDataAction.Redact;` to mask email values, or choose `Block` to withhold all rows.
+- **Mask options:** `MaskText` defaults to `***`. Set `MaskStyle` to `Labeled` or `Formatted`, and optionally `SsnShowLastFour`, or set `MaskFactory` for a category-specific replacement. The factory takes precedence. OutputGuard uses the same option names, with different defaults for masks and secrets.
+- **Turning detectors off:** `options.ResultGuardrails.Rules.DisableRule("DRS002");` turns off one detector. `options.ResultGuardrails.Disable();` turns off the whole layer. Sensitive column names are still masked unless that rule is disabled.
 
 ## Audit layer
 
@@ -327,8 +327,11 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 | `DRS005` | Critical | A pattern timed out, so the whole cell was masked. | Investigate the data. |
 | `DRS006` | Critical | The scan failed unexpectedly; no data is returned. | Treat as an error. |
 | `DRS007` | Blocked | No active license or evaluation; no data is returned. | Activate your license in the demo's Manage License menu. |
+| `DRS008` | Critical | An enabled email detector matched. | Review the query. |
+| `DRS009` | Critical | An enabled phone detector matched. | Review the query. |
+| `DRS010` | Critical | An enabled date-of-birth detector matched. | Review the query. |
 
-Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so those values are no longer masked. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
+Disabling a detector rule (`DRS001` to `DRS003` or `DRS008` to `DRS010`) turns that detector off. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
 
 
 
@@ -381,4 +384,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
 - **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
 
-Release version: 1.1.1
+Release version: 1.1.2

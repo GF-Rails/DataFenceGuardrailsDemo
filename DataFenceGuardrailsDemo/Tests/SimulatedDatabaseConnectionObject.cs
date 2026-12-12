@@ -12,6 +12,13 @@ namespace Demo.Tests
         public DataTable Data { get; set; }
         public SimulatedDatabaseConnectionObject(DataTable data) => Data = data;
 
+        public SimulatedDatabaseConnectionObject(string sampleText, string columnName = "Notes")
+        {
+            Data = new DataTable();
+            Data.Columns.Add(columnName, typeof(string));
+            Data.Rows.Add(sampleText);
+        }
+
         // Default fake rows, so a demo can use the connection without building a table. The column names are only
         // the shape of the fake result; no guardrail reads them. One row holds a card number for ResultGuardrails to mask.
         public SimulatedDatabaseConnectionObject()

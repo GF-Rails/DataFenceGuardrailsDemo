@@ -1,4 +1,4 @@
-# DataFence Guardrails - API Reference
+﻿# DataFence Guardrails - API Reference
 
 DataFenceComponents Copyright (c) 2026 All rights reserved.
 
@@ -209,11 +209,18 @@ Use a least-privilege, read-only login. Provider failures and command timeouts n
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `MaskText` | `string` | `"***"` | Text that replaces a masked value or match. |
+| `Ssn`, `CreditCard` | `SensitiveDataAction` | `Redact` | Mask, block all rows, or turn off value detection. |
+| `Email`, `Phone`, `DateOfBirth` | `SensitiveDataAction` | `Off` | Mask, block all rows, or turn off value detection. |
+| `Secrets` | `RedactOrBlock` | `Redact` | Mask or block known secret formats. |
+| `BearerTokens` | `SensitiveDataAction` | `Redact` | Mask, block or turn off bearer-token detection. |
+| `MaskText` | `string` | `"***"` | Replacement used when no style or factory was explicitly selected. |
+| `MaskStyle` | `MaskStyle` | compatibility: `MaskText` | Set to `Labeled` or `Formatted` to select shared mask formats. |
+| `SsnShowLastFour` | `bool` | `false` | Reveal the last four SSN digits when using `Formatted`. |
+| `MaskFactory` | `Func<string, string>?` | `null` | Custom replacement by category tag; takes priority over style and `MaskText`. |
 | `RegexTimeout` | `TimeSpan` | 250 ms | Time allowed for one pattern on one cell. On timeout the whole cell is masked (fail closed, `DRS005`). |
 | `SensitiveColumnNames` | `ISet<string>` | empty | Extra column-name fragments to always mask, added to the built-in list. Read-only property; add to the set. |
 
-`MaskText` is the single replacement for everything that is masked, including whole columns. It cannot be set per rule.
+These option names and values match OutputGuard. Guardrails retains its `***` mask and secret redaction defaults for compatibility; OutputGuard defaults to labeled masks and blocks secrets. Set `MaskStyle` explicitly to select a format. Whole-column and timeout masks use category tags `COLUMN` and `TIMEOUT` with `MaskFactory`, or labeled tokens when a style is selected. Sensitive column masking still applies when a value detector is off. A blocking detector withholds all rows, including in sensitive columns.
 
 What is masked:
 
@@ -223,8 +230,9 @@ What is masked:
 | By value, any column | `DRS002` | US social security numbers in the `NNN-NN-NNNN` format. Numbers without dashes are not detected. |
 | By value, any column | `DRS003` | Secrets: bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. |
 | By column name | `DRS004` | The whole column when its name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` (ignoring case, spaces, underscores and hyphens), or a fragment you add to `SensitiveColumnNames`. |
+| By value, when enabled | `DRS008`, `DRS009`, `DRS010` | Email addresses, phone numbers, and dates of birth, respectively. |
 
-Other data, such as email addresses, phone numbers and dates of birth, is not detected by value. Add its column name to `SensitiveColumnNames` to mask it.
+Other data can be masked by adding its column name to `SensitiveColumnNames`.
 
 ### AuditSection
 
@@ -582,8 +590,11 @@ Disabling a rule only silences its report; the command is still refused. Callbac
 | `DRS005` | Critical | A pattern timed out, so the whole cell was masked. | Investigate the data. |
 | `DRS006` | Critical | The scan failed unexpectedly; no data is returned. | Treat as an error. |
 | `DRS007` | Blocked | No active license or evaluation; no data is returned. | Activate your license in the demo's Manage License menu. |
+| `DRS008` | Critical | An enabled email detector matched. | Review the query. |
+| `DRS009` | Critical | An enabled phone detector matched. | Review the query. |
+| `DRS010` | Critical | An enabled date-of-birth detector matched. | Review the query. |
 
-Disabling a detector rule (`DRS001` to `DRS003`) turns that detector off, so those values are no longer masked. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
+Disabling a detector rule (`DRS001` to `DRS003` or `DRS008` to `DRS010`) turns that detector off. Disabling `DRS004` stops masking by column name. Disabling `DRS005`, `DRS006` or `DRS007` only silences the report; the cell is still masked or the data is still withheld. Callback exceptions are swallowed.
 
 
 
