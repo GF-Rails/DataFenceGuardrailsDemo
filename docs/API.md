@@ -236,11 +236,11 @@ Other data can be masked by adding its column name to `SensitiveColumnNames`.
 
 ### AuditSection
 
-`options.AuditLogger` is the audit layer. AgentShield and OutputGuard take their audit destination in their options (`AuditLog`), and RagGuard takes it as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `AuditLog`), the file format, the caller id handling and the verification call are the same in all four components.
+`options.AuditLogger` is the audit layer. AgentShield and OutputGuard take their audit destination in their options (`AuditLog`), and RagGuard takes it as a constructor argument. DataFenceGuardrails is built from layers that each have a section with `Enable()` and `Disable()`, so the audit destination is set on this section instead. The destination type (`IAuditLog`, `AuditLog`), the file format, the caller id handling and the verification call are the same in all four components, but each component has its own independent audit log.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `AuditLog` | `IAuditLog?` | `null` | The audit destination, for example `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. Share one instance with the other DataFence components to write one chain. A failing sink withholds the result. |
+| `AuditLog` | `IAuditLog?` | `null` | The audit destination, for example `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)` (the optional 32-byte key encrypts every line; the library never stores it). An enabled section with no sink writes nothing. This destination belongs to DataFenceGuardrails; use a separate audit log for each component. A failing sink withholds the result. |
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
 | `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
