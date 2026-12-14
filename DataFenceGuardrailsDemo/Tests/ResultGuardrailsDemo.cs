@@ -12,7 +12,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Mask an SSN");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check a note for an SSN.
             // Replace the SSN with the default mask.
 
@@ -36,7 +36,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) SSN with last four digits");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, ResultSection.SsnShowLastFour, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, ResultSection.SsnShowLastFour, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Use a formatted SSN mask.
             // Keep the last four digits.
 
@@ -62,7 +62,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Mask a card number");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.CreditCard, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.CreditCard, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Mask a test card number.
             // Keep its formatted last four digits.
 
@@ -87,7 +87,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Mask an email address");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Enable masking for a fictional email address.
             // Use a label identifying the masked value.
 
@@ -112,7 +112,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Mask a phone number");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Phone, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Phone, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Enable phone number checking.
             // Hide the digits while keeping the number's format.
 
@@ -137,7 +137,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Mask a date of birth");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.DateOfBirth, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.DateOfBirth, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Formatted, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Enable date-of-birth pattern checking.
             // Hide the digits while keeping the date's format.
 
@@ -162,7 +162,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) Mask a secret");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Secrets, RedactOrBlock.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Secrets, RedactOrBlock.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check for known secret patterns.
             // Replace a made-up API-key-like value with a label.
 
@@ -187,7 +187,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) Custom mask text");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, ResultSection.MaskText, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Redact, ResultSection.MaskText, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check the note for an SSN.
             // Replace it with custom text.
 
@@ -212,7 +212,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) Build a mask from the category");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Redact, ResultSection.MaskFactory, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Redact, ResultSection.MaskFactory, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Build a custom mask using the detected category.
             // Replace the email address with [HIDDEN:EMAIL].
 
@@ -238,7 +238,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) Turn off SSN checking");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Off, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Off, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Turn off the SSN check.
             // The SSN is returned unchanged.
 
@@ -262,7 +262,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (approved) Mask a bearer token");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.BearerTokens, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.BearerTokens, SensitiveDataAction.Redact, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check for bearer tokens.
             // Replace a generated, fictional token with a label.
 
@@ -287,7 +287,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Mask a custom sensitive column");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.SensitiveColumnNames, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.SensitiveColumnNames, ResultSection.MaskStyle, MaskStyle.Labeled, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Mark InternalReference as sensitive.
             // Replace the whole column value with a label.
 
@@ -308,11 +308,11 @@ namespace Demo.Tests
             if (columnResult.Approved) columnResult = columnGuardrails.Submit(columnResult);
             Console.WriteLine("   Result: " + (columnResult.Approved ? "APPROVED" : "BLOCKED"));
             if (columnResult.Approved) Console.WriteLine("   Returned: " + columnResult.Data!.Rows[0][0]);
-            foreach (var violation in columnResult.Violations) Console.WriteLine("   Reason: " + violation.Code + " - " + violation.Message);
+            foreach (var columnViolation in columnResult.Violations) Console.WriteLine("   Reason: " + columnViolation.Code + " - " + columnViolation.Message);
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) Block an SSN");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Block, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Ssn, SensitiveDataAction.Block, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check the note for an SSN.
             // Block the result instead of masking it.
 
@@ -336,7 +336,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) Block a card number");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.CreditCard, SensitiveDataAction.Block, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.CreditCard, SensitiveDataAction.Block, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check the note for card numbers.
             // Block the result containing a test card.
 
@@ -360,7 +360,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) Block an email address");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Block, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Email, SensitiveDataAction.Block, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Enable email checking.
             // Block the result containing an address.
 
@@ -384,7 +384,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) Block a secret");
-            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DatabaseSection.Connection, ResultSection.Secrets, RedactOrBlock.Block, DataFenceInput.Sql, Validate, Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceGuardrailsOptions.ResultGuardrails, DataFenceGuardrailsOptions.DisableAllGuardrails, DatabaseSection.Enable, ResultSection.Enable, DatabaseSection.Connection, ResultSection.Secrets, RedactOrBlock.Block, DataFenceInput.Sql, DataFenceGuardrails.DataFenceGuardrails, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
             // Check for known secret patterns.
             // Block a made-up API-key-like value.
 

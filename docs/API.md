@@ -220,6 +220,8 @@ Use a least-privilege, read-only login. Provider failures and command timeouts n
 | `RegexTimeout` | `TimeSpan` | 250 ms | Time allowed for one pattern on one cell. On timeout the whole cell is masked (fail closed, `DRS005`). |
 | `SensitiveColumnNames` | `ISet<string>` | empty | Extra column-name fragments to always mask, added to the built-in list. Read-only property; add to the set. |
 
+`SensitiveDataAction` values: `Redact`, `Block`, `Off`. `RedactOrBlock` values: `Redact`, `Block`.
+
 These option names and values match OutputGuard. Guardrails retains its `***` mask and secret redaction defaults for compatibility; OutputGuard defaults to labeled masks and blocks secrets. Set `MaskStyle` explicitly to select a format. Whole-column and timeout masks use category tags `COLUMN` and `TIMEOUT` with `MaskFactory`, or labeled tokens when a style is selected. Sensitive column masking still applies when a value detector is off. A blocking detector withholds all rows, including in sensitive columns.
 
 What is masked:
@@ -244,7 +246,43 @@ Other data can be masked by adding its column name to `SensitiveColumnNames`.
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
 | `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
-An encrypted log can only be checked with the key.
+### AuditLog
+
+`AuditLog` writes one JSON line per event. The file is created when the first event is written. `AuditLogMode.Append` continues an existing log; `AuditLogMode.Create` deletes an existing file when the log is constructed. Append is the default.
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `AuditLog` (constructor) | `string filePath`, `AuditLogMode mode = Append`, `bool tamperEvident = false`, `byte[]? encryptionKey = null` | n/a | `ArgumentException` for a blank path or a key that is not 32 bytes; file access errors | Creates the log; an optional key encrypts each line. |
+| `Write` | `string message` | `void` | `ArgumentNullException`; `InvalidOperationException` if the existing log cannot be continued; file access errors | Writes an application note. Do not put secrets or personal data in it. |
+| `Write` | `AuditEvent auditEvent` | `void` | `ArgumentNullException`; `InvalidOperationException` if the existing log cannot be continued; file access errors | Appends an audit event. The guard writes its events automatically. |
+| `Read` | none | `IReadOnlyList<AuditEntry>` | `InvalidOperationException` for an unreadable entry; file access errors | Returns all entries, oldest first. |
+| `Read` | `AuditEventType type` | `IReadOnlyList<AuditEntry>` | `InvalidOperationException` for an unreadable entry; file access errors | Returns entries of the specified type, oldest first. |
+| `Find` | `string text` | `IReadOnlyList<AuditEntry>` | `ArgumentException` for empty text; `InvalidOperationException` for an unreadable entry; file access errors | Finds text in the readable entries, ignoring case. |
+| `Get` | `long number` | `AuditEntry?` | `InvalidOperationException` for an unreadable entry; file access errors | Returns the entry with that sequence number, or `null`. |
+| `First` | `int count` | `IReadOnlyList<AuditEntry>` | `ArgumentOutOfRangeException` for a negative count; `InvalidOperationException` for an unreadable entry; file access errors | Returns the oldest entries, oldest first. |
+| `Last` | `int count` | `IReadOnlyList<AuditEntry>` | `ArgumentOutOfRangeException` for a negative count; `InvalidOperationException` for an unreadable entry; file access errors | Returns the newest entries, oldest of those first. |
+| `Count` | none | `int` | `InvalidOperationException` for an unreadable entry; file access errors | Counts the entries. |
+| `Verify` | none | `bool` | None | Checks the hash chain. Returns `false` for a missing, unreadable, altered or non-tamper-evident log. |
+
+`AuditEventType` values are `Unknown`, `Violation` and `Event`. Reading an encrypted log requires its key. A tamper-evident chain detects changes, missing entries and reordering within the chain, but does not detect truncation at the end or replacement of the whole file.
+
+### AuditEntry
+
+Entries returned by `AuditLog` have these properties:
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Number` | `long` | n/a | Sequence number, starting at 1. |
+| `TimeUtc` | `DateTimeOffset` | n/a | Time of the event. |
+| `Component` | `string` | n/a | Component that wrote the event. |
+| `Type` | `string` | n/a | Event type as text. |
+| `CallerId` | `string` | n/a | Caller as written to the log, or `anonymous`. |
+| `CorrelationId` | `string` | n/a | Correlation identifier for the call. |
+| `DurationMs` | `double` | n/a | Elapsed time in milliseconds. |
+| `TenantId` | `string` | n/a | Tenant identifier, or blank. |
+| `RuleIds` | `IReadOnlyList<string>` | n/a | Rule codes associated with the event. |
+| `Details` | `IReadOnlyDictionary<string, string>` | n/a | Additional component-specific named values. |
+| `Message` | `string?` | n/a | Optional message. |
 
 ### DataFenceInput class
 
