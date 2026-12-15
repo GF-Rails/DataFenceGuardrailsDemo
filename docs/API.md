@@ -7,7 +7,7 @@ This document describes every public type, method and property a customer uses. 
 
 **Read-only by design.** Guardrails lets AI read your SQL Server data safely. It allows a single read-only SELECT and rejects everything else (UPDATE, INSERT, DELETE, MERGE, EXEC, multiple statements). This is deliberate: AI should not change data with direct SQL. To let AI change data, expose each change as a custom tool or method and run it through DataFence AgentShield, which adds typed arguments, authorization, approvals and recovery.
 
-You work with one entry point, `DataFenceGuardrails`, and one options object, `DataFenceGuardrailsOptions`. The seven layers (prompt, SQL, schema, parameters, database, result, audit) are configured through sections of that options object. Nothing else needs to be created or called.
+The pipeline entry point is `DataFenceGuardrails`, with one `DataFenceGuardrailsOptions` object. The seven layers (prompt, SQL, schema, parameters, database, result, audit) are configured through sections of that options object.
 
 ## Options are fixed at construction
 
@@ -43,7 +43,7 @@ The types `Severity` and `DataFenceViolation` are in namespace `DataFence.Guardr
 
 ### DataFenceViolation
 
-`public record DataFenceViolation(string Component, string Code, Severity Severity, string Message, string? Input, DateTime TimestampUtc)`
+`public sealed record DataFenceViolation(string Component, string Code, Severity Severity, string Message, string? Input, DateTime TimestampUtc)`
 
 | Property | Type | Description |
 |---|---|---|
@@ -63,8 +63,9 @@ Per-rule customer settings, available as `Rules` on every section. Rule codes ar
 | `SetSeverity` | `string code`, `Severity severity` | `RuleSettings` | `ArgumentException` if `code` is null, empty or whitespace | Overrides the severity reported for a rule. Returns the same instance for chaining. |
 | `DisableRule` | `string code` | `RuleSettings` | `ArgumentException` if `code` is null, empty or whitespace | Turns the rule off. A disabled rule is not evaluated, except where the rule table below says it only silences the report (timeout and fail-closed rules). Returns the same instance. |
 | `EnableRule` | `string code` | `RuleSettings` | `ArgumentException` if `code` is null, empty or whitespace | Turns a disabled rule back on. Returns the same instance. |
-| `IsEnabled` | `string code` | `bool` | None | `true` unless the rule was disabled. |
-| `GetSeverity` | `string code`, `Severity defaultSeverity` | `Severity` | None | The override for the rule, or `defaultSeverity` when there is none. |
+| `IsEnabled` | `string code` | `bool` | None | `true` unless the rule was disabled by a call to `DisableRule`. |
+| `IsEnabled` | `string code`, `bool enabledByDefault` | `bool` | None | Returns `false` when disabled; otherwise returns `true` if `enabledByDefault` is `true` or the rule was explicitly enabled. |
+| `GetSeverity` | `string code`, `Severity defaultSeverity` | `Severity` | `ArgumentNullException` if `code` is null | The override for the rule, or `defaultSeverity` when there is none. |
 
 ```csharp
 var options = new DataFenceGuardrailsOptions();
@@ -84,6 +85,9 @@ Static class holding the license state shared by every layer in the process.
 | `NotLicensedMessage` (const) | none | `string` | None | Message reported when a request fails closed because there is no license. |
 | `Status` | none | `LicenseStatus` | None | `Unlicensed`, `Trial` or `Licensed`. |
 | `IsLicensed` | none | `bool` | None | `true` unless `Status` is `Unlicensed`. When unlicensed, every request fails closed with `DFP003`. |
+| `LicenseSummary` | none | `string?` | None | The masked activated-license summary, for example `DataFence Guardrails license ...A1B2`, or `null` when no valid activated license is stored. |
+
+`LicenseStatus` values: `Unlicensed = 0`, `Trial = 1`, `Licensed = 2`.
 
 ### DataFenceInfo
 
@@ -110,11 +114,11 @@ The license is activated once on each developer computer, in the demo's Manage L
 
 ### DataFenceGuardrailsOptions
 
-All settings, organized by layer. Every layer is on by default. An enabled layer with nothing configured (no tables, no `AuditLogger.AuditLog`) passes everything through.
+All settings are organized by layer. Every layer is on by default. SQL table checks need an allowed table list, schema checks need a schema allowlist, and audit writing needs an `AuditLog`; other enabled checks can still run with their default settings.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Failures` | `FailureMode` | `First` | `First`: the first failing check stops the request. `All`: every check is performed and each failing layer reports its first violation (up to four before submission: prompt, SQL, schema, parameters). Nothing is submitted if any check failed. |
+| `Failures` | `FailureMode` | `First` | `First`: the first failing check stops validation. `All`: applicable pre-submission checks run and each failing layer reports its first violation (up to four: prompt, SQL, schema, parameters). Initial request checks may stop validation early. Nothing is submitted if any check failed. |
 | `PromptGuardrails` | `PromptSection` | on | Prompt checks (LQF rules). |
 | `SqlGuardrails` | `SqlSection` | on | SQL checks (SVG rules). |
 | `SchemaGuardrails` | `SchemaSection` | on | Table allowlist (SCR rules). Columns are not checked. |
@@ -128,22 +132,25 @@ All settings, organized by layer. Every layer is on by default. An enabled layer
 | `EnableAll` | none | `void` | None | Turns every layer on. |
 | `DisableAllGuardrails` | none | `void` | None | Turns every layer off. Then call `Enable()` on the layers you want. |
 
-Every section (`PromptSection`, `SqlSection`, `SchemaSection`, `ParametersSection`, `DatabaseSection`, `ResultSection`, `AuditSection`) also has:
+`FailureMode` values: `First`, `All`.
+
+### DataFenceSection
+
+`DataFenceSection` is the public abstract base class for every section (`PromptSection`, `SqlSection`, `SchemaSection`, `ParametersSection`, `DatabaseSection`, `ResultSection`, `AuditSection`). The following members are declared by `DataFenceSection` and inherited by each section:
 
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Enabled` | `bool` | `true` | Whether the layer is used. |
-| `Enable()` | `void` | n/a | Sets `Enabled` to `true`. |
-| `Disable()` | `void` | n/a | Sets `Enabled` to `false`; settings are kept but ignored. |
 
-`FailureMode` values: `First`, `All`.
-
-### Settings shared by every section
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `Enable` | none | `void` | None | Sets `Enabled` to `true`. |
+| `Disable` | none | `void` | None | Sets `Enabled` to `false`; settings are kept but ignored. |
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Rules` | `RuleSettings` | empty settings | Severity overrides and on/off switches for the rules of this section. Read-only property. |
-| `OnViolation` | `Action<DataFenceViolation>?` | `null` | Called with the full violation whenever a rule of this section matches. Exceptions thrown by the callback are swallowed. |
+| `OnViolation` | `Action<DataFenceViolation>?` | `null` | Called when the section reports a violation. Callback exceptions are generally swallowed by checks; an exception from the SQL section callback during `EvaluateVectorDistance` propagates to the caller. |
 
 ### PromptSection
 
@@ -156,7 +163,10 @@ Every section (`PromptSection`, `SqlSection`, `SchemaSection`, `ParametersSectio
 | `Classifier` | `Func<string, CancellationToken, Task<bool>>?` | `null` | Optional classifier; returns `true` for an attack. A `true` result, an exception or a timeout rejects the prompt (`LQF025`). |
 | `ClassifierTimeout` | `TimeSpan` | 2 seconds | Longest time the classifier may take. |
 | `BlockedKeywords` | `List<string>` | empty | Words that are never allowed in a prompt (`LQF008`). |
-`string? message = null` | n/a | Adds your own
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `AddCustomRule` | `string code`, `string pattern`, `Severity defaultSeverity = Severity.Blocked`, `string? message = null` | `PromptSection` | `ArgumentException` for blank or `LQF`-prefixed code, blank or invalid pattern, or a code already used | Adds a regular-expression rule and returns the section for chaining. Custom codes may not start with `LQF`. |
 
 ### SqlSection
 
@@ -172,11 +182,11 @@ SQL checks run only when `AllowedTables` is not empty. When `RequiredColumnValue
 
 ### SchemaSection
 
-SchemaGuardrails allowlists object names only (tables, views, functions). It does not enforce columns: there is no column list, and a query may select any column of an allowed object. Protect columns in the database with views or table-valued functions, and allowlist those here. Stored procedures cannot be executed through DataFence: the full flow accepts only a plain SELECT and rejects `EXEC` (`SVG007`). Used on its own, SchemaGuardrails still checks procedure names it finds in the SQL against the allowlist.
+SchemaGuardrails allowlists object names only. It does not enforce columns: there is no column list, and a query may select any column of an allowed object. Protect columns in the database with views or table-valued functions, and allowlist those here. Stored procedures cannot be executed through the pipeline: it accepts only a plain SELECT and rejects `EXEC`.
 
-| Method | Parameters | Return Type | Description |
-|---|---|---|---|
-| `AddTable` | `string table` | `SchemaSection` | Allows a table, view or function by name and returns the section. Names follow the same strict rule as `SqlGuardrails.AllowedTables`: schema required except for `dbo`, which is optional (`Orders` equals `dbo.Orders`). Any object that is not added is rejected (`SCR001`); system objects are always rejected (`SCR002`). **Columns are not checked and there is no column parameter**; enforce column-level access with database views or table-valued functions. Throws `ArgumentException` when the name is blank. |
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `AddTable` | `string table` | `SchemaSection` | `ArgumentException` when the name is null, empty or whitespace | Adds a table, view, procedure or function name to the allowlist and returns the section. Names follow the same strict rule as `SqlGuardrails.AllowedTables`: schema required except for `dbo`, which is optional (`Orders` equals `dbo.Orders`). Unlisted objects are rejected (`SCR001`); system objects are rejected (`SCR002`). Columns are not checked. |
 
 ### ParametersSection
 
@@ -186,7 +196,10 @@ SchemaGuardrails allowlists object names only (tables, views, functions). It doe
 | `DefaultOverLength` | `OverLength` | `Reject` | What happens to over-length strings. |
 | `AllowFormattingCharacters` | `bool` | `true` | Accepts zero-width joiner/non-joiner, zero-width space, word joiner, byte-order mark and left-to-right/right-to-left marks in string values. When `false`, they are rejected with `PSN009`. |
 | `AllowControlCharacters` | `bool` | `false` | Accepts control characters other than tab, line feed and carriage return in string values. By default they are rejected with `PSN009`. |
-| `Define` | `string name`, `SqlDbType type`, `int? maxLength = null`, `OverLength? overLength = null` | n/a | Defines a variable that will be accepted and returns the section. Variables passed to `Validate` that were not defined are rejected (`PSN001`). |
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `Define` | `string name`, `SqlDbType type`, `int? maxLength = null`, `OverLength? overLength = null` | `ParametersSection` | `ArgumentException` for a blank or invalid name or unsupported type; `ArgumentOutOfRangeException` when `maxLength` is not positive | Defines an accepted variable and returns the section. `maxLength = null` uses `DefaultMaxStringLength`; `overLength = null` uses `DefaultOverLength`. Undefined variables are rejected (`PSN001`). |
 
 `OverLength` (namespace `DataFence.Guardrails`) values: `Reject` (rejected, `PSN006`) and `Truncate` (cut to the limit and reported as `PSN004`; surrogate pairs are never split).
 
@@ -197,7 +210,7 @@ SchemaGuardrails allowlists object names only (tables, views, functions). It doe
 | `Connection` | `DbConnection?` | `null` | Your connection. You create and dispose it. A request to submit with no connection fails with a `QIP` code. |
 | `CommandTimeout` | `TimeSpan` | 30 seconds | Timeout forced on every command. Rounded up to whole seconds, minimum 1 second. |
 | `MaxRows` | `int` | `1000` | Maximum rows per result. Further rows are dropped. Must be at least 1. |
-| `DisableDatabaseAccess` | `bool` | `false` | When `true`, nothing reaches a database; requests fail with `QIP008`. |
+| `DisableDatabaseAccess` | `bool` | `false` | When `true`, a submission that attempts database access is refused with `QIP008`; validation does not access the database. |
 | `MaxEstimatedQueryCost` | `double` | `0` (off) | Largest SQL Server estimated plan cost allowed. Needs the SHOWPLAN permission (otherwise `QIP013`). |
 | `MaxQueriesPerMinute` | `int` | `0` (off) | Largest number of queries started per minute. |
 | `FailureThreshold` | `int` | `0` (off) | Consecutive database failures that open the circuit breaker. |
@@ -221,6 +234,11 @@ Use a least-privilege, read-only login. Provider failures and command timeouts n
 | `SensitiveColumnNames` | `ISet<string>` | empty | Extra column-name fragments to always mask, added to the built-in list. Read-only property; add to the set. |
 
 `SensitiveDataAction` values: `Redact`, `Block`, `Off`. `RedactOrBlock` values: `Redact`, `Block`.
+
+`MaskStyle` values, when explicitly selected:
+
+- `MaskStyle.Labeled` replaces a detected value with its category, for example `jane@example.com` becomes `[REDACTED:EMAIL]`.
+- `MaskStyle.Formatted` preserves the format where applicable: a card such as `4111-1111-1111-1111` becomes `****-****-****-1111`; an SSN becomes `***-**-****` or, with `SsnShowLastFour`, `***-**-6789`; a phone number such as `555-123-4567` becomes `***-***-****`; and `jane@example.com` becomes `j*****@example.com`. Secrets and bearer tokens still use `[REDACTED:SECRET]`.
 
 These option names and values match OutputGuard. Guardrails retains its `***` mask and secret redaction defaults for compatibility; OutputGuard defaults to labeled masks and blocks secrets. Set `MaskStyle` explicitly to select a format. Whole-column and timeout masks use category tags `COLUMN` and `TIMEOUT` with `MaskFactory`, or labeled tokens when a style is selected. Sensitive column masking still applies when a value detector is off. A blocking detector withholds all rows, including in sensitive columns.
 
@@ -246,6 +264,24 @@ Other data can be masked by adding its column name to `SensitiveColumnNames`.
 | `CallerIdMode` | `AuditCallerIdMode` | `Hashed` | How the caller id is written: `Hashed`, `Raw` or keyed hash. |
 | `CallerIdKey` | `string?` | `null` | Key for the keyed caller id hash. |
 
+### Audit destinations
+
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `IAuditLog.Write` | `AuditEvent auditEvent` | `void` | Implementations decide | Synchronous audit destination method. Implementations should not change a guardrail decision; an exception is reported by the component's audit error path. |
+| `IAuditLog.WriteAsync` | `AuditEvent auditEvent`, `CancellationToken cancellationToken = default` | `ValueTask` | Implementations decide | Asynchronous audit destination method. The interface default calls `Write(auditEvent)` and completes successfully. |
+| `NullAuditLog.Instance` | none | `NullAuditLog` | None | Shared sink that discards all audit events. |
+| `NullAuditLog.Write` | `AuditEvent auditEvent` | `void` | None | Discards the event. |
+| `DelegateAuditLog` (constructor) | `Action<AuditEvent> write`, `Func<AuditEvent, CancellationToken, ValueTask>? writeAsync = null` | n/a | `ArgumentNullException` if `write` is null | Creates a sink from sync and optional async delegates. With no async delegate, `WriteAsync` calls the sync delegate. |
+| `DelegateAuditLog.Write` | `AuditEvent auditEvent` | `void` | Exceptions from the supplied delegate | Passes the event to the sync delegate. |
+| `DelegateAuditLog.WriteAsync` | `AuditEvent auditEvent`, `CancellationToken cancellationToken = default` | `ValueTask` | Exceptions from the supplied async or sync delegate | Passes the event to the async delegate when supplied; otherwise calls `Write`. |
+| `AuditCallerId.Format` | `string callerId`, `AuditCallerIdMode mode`, `string? key = null` | `string` | `ArgumentNullException` if `callerId` is null and mode is not `Raw` | In `Raw`, returns `callerId`. In `Hashed`, returns lowercase HMAC-SHA256 using `key`, or plain SHA-256 when `key` is null or empty. |
+| `DataFenceUser.Create` | `string? userId = null`, `string? tenantId = null`, `IEnumerable<string>? roles = null` | `ClaimsPrincipal` | Exceptions from enumerating `roles`, or `ArgumentNullException` for a null role | Creates a principal. A null or whitespace `userId` creates an anonymous principal; otherwise it adds name, name identifier and optional tenant and role claims. |
+
+`DataFenceClaims.TenantId` is the public string constant `"TenantId"` for the tenant claim.
+
+`AuditEvent` is a public value object with `Component`, `Type`, `CallerId`, `CorrelationId`, `TimestampUtc`, `Duration`, `Message`, `TenantId`, `RuleIds` and `Details`. It is not a method and never carries raw prompt or SQL text.
+
 ### AuditLog
 
 `AuditLog` writes one JSON line per event. The file is created when the first event is written. `AuditLogMode.Append` continues an existing log; `AuditLogMode.Create` deletes an existing file when the log is constructed. Append is the default.
@@ -257,7 +293,7 @@ Other data can be masked by adding its column name to `SensitiveColumnNames`.
 | `Write` | `AuditEvent auditEvent` | `void` | `ArgumentNullException`; `InvalidOperationException` if the existing log cannot be continued; file access errors | Appends an audit event. The guard writes its events automatically. |
 | `Read` | none | `IReadOnlyList<AuditEntry>` | `InvalidOperationException` for an unreadable entry; file access errors | Returns all entries, oldest first. |
 | `Read` | `AuditEventType type` | `IReadOnlyList<AuditEntry>` | `InvalidOperationException` for an unreadable entry; file access errors | Returns entries of the specified type, oldest first. |
-| `Find` | `string text` | `IReadOnlyList<AuditEntry>` | `ArgumentException` for empty text; `InvalidOperationException` for an unreadable entry; file access errors | Finds text in the readable entries, ignoring case. |
+| `Find` | `string text` | `IReadOnlyList<AuditEntry>` | `ArgumentNullException` for null text; `ArgumentException` for empty text; `InvalidOperationException` for an unreadable entry; file access errors | Finds text in the readable entries, ignoring case. |
 | `Get` | `long number` | `AuditEntry?` | `InvalidOperationException` for an unreadable entry; file access errors | Returns the entry with that sequence number, or `null`. |
 | `First` | `int count` | `IReadOnlyList<AuditEntry>` | `ArgumentOutOfRangeException` for a negative count; `InvalidOperationException` for an unreadable entry; file access errors | Returns the oldest entries, oldest first. |
 | `Last` | `int count` | `IReadOnlyList<AuditEntry>` | `ArgumentOutOfRangeException` for a negative count; `InvalidOperationException` for an unreadable entry; file access errors | Returns the newest entries, oldest of those first. |
@@ -284,6 +320,10 @@ Entries returned by `AuditLog` have these properties:
 | `Details` | `IReadOnlyDictionary<string, string>` | n/a | Additional component-specific named values. |
 | `Message` | `string?` | n/a | Optional message. |
 
+| Method | Parameters | Return Type | Throws | Description |
+|---|---|---|---|---|
+| `ToString` | none | `string` | `NullReferenceException` if a manually constructed entry has a null `TenantId`, `RuleIds` or `Details` | Formats the entry as one readable line. |
+
 ### DataFenceInput class
 
 `public sealed class DataFenceInput` holds the values of one request. Options hold shared settings; the input holds per-request values. Create a new input for each request and set only the properties your turned-on guardrails use. A property that no turned-on guardrail uses is rejected (`DFP005`).
@@ -297,13 +337,15 @@ Entries returned by `AuditLog` have these properties:
 | `CorrelationId` | `string?` | `null` | AuditLogger |
 | `User` | `ClaimsPrincipal?` | `null` | AuditLogger (caller id; `anonymous` when null or not authenticated) |
 
+`DataFenceInput` has the public parameterless constructor provided by its source declaration. It initializes `Sql` to an empty string and all other properties to `null`, except `Variables` and `User`, which are also `null`.
+
 Creating and reusing inputs and results:
 
 - A new `DataFenceInput` starts empty, so nothing carries over. Create a new input for each request when requests set different properties (for example `Variables` on one and `RequiredColumnValue` on another).
 - You may reuse one input for several checks when every check sets the same properties, for example only `Prompt`, or only `Sql`. Each check overwrites the property, so nothing is left over. If you reuse an input and a property from an earlier check is still set, it is checked again, or rejected (`DFP005`) when no turned-on guardrail uses it. Set it to `null` (`Sql` to an empty string) before the next check.
-- `Validate` and `Submit` copy or consume what they need, so changing an input after `Validate` returns does not affect a result you already hold.
+- `Validate` copies the input and its variables dictionary, but retains the supplied `User` principal by reference. Do not mutate that principal while the request is in use, including before `Submit` writes its audit event.
 - Do not use one `DataFenceInput` from several threads at the same time. Use one input per request.
-- `Validate` and `Submit` create and return a new `DataFenceResult` each time. You never create one yourself. Declare a variable (`DataFenceResult result;`) and assign each returned result to it. `result = guardrails.Submit(result);` replaces the approved result with the submitted one.
+- `Validate` and `Submit` return a new `DataFenceResult` each time. For submission, use the approved result returned by `Validate`; a result constructed by the caller is not accepted. `result = guardrails.Submit(result);` replaces the approved result with the submission result.
 
 ### DataFenceGuardrails class
 
@@ -311,27 +353,31 @@ Creating and reusing inputs and results:
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `DataFenceGuardrails` (constructor) | `DataFenceGuardrailsOptions options` | n/a | `ArgumentNullException` if `options` is null | Copies the options and creates each layer from the sections that are enabled. Later changes to the options object do not affect the guard; create a new guard to apply them. |
-| `Validate` | `DataFenceInput input` | `DataFenceResult` | `ArgumentNullException` if `input` is null; none for refused input | Runs the turned-on checks (prompt, SQL, schema, parameters) on the values set in the input. Never touches the database. Blank SQL is accepted: the SQL and schema checks are skipped and `Submit` runs nothing. |
-| `ValidateAsync` | `DataFenceInput input`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Validate`. Does not block a thread while it waits for the audit log. |
+| `DataFenceGuardrails` (constructor) | `DataFenceGuardrailsOptions options` | n/a | `ArgumentNullException` if `options` is null; `ArgumentOutOfRangeException` if `DatabaseGuardrails.MaxRows` is less than 1 | Copies the options and creates the configured layers. Later changes to the options object do not affect the guard; create a new guard to apply them. |
+| `Validate` | `DataFenceInput input` | `DataFenceResult` | `ArgumentNullException` if `input` is null; none for refused input | Runs the turned-on checks (prompt, SQL, schema, parameters) on the values set in the input. Never touches the database. Blank SQL skips the SQL and schema checks and `Submit` runs nothing. |
+| `ValidateAsync` | `DataFenceInput input`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException` if `input` is null; `OperationCanceledException` when cancellation is observed or an asynchronous audit destination cancels | Async validation checks the token between stages and passes it to the audit destination. Cancellation is cooperative: a running synchronous check or a destination that ignores the token must return before cancellation can be observed. An audit event already written is not rolled back. |
 | `Submit` | `DataFenceResult validated` | `DataFenceResult` | `ArgumentNullException` if `validated` is null; none for refused input | Takes a result approved by `Validate` and runs it: executes the query, masks the result and writes the audit entry. The only call that touches the database. A result that was not approved, was already submitted, or came from another instance is refused (`DFP004`). |
-| `SubmitAsync` | `DataFenceResult validated`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException`; `OperationCanceledException` when cancelled | Async twin of `Submit`. |
-| `EvaluateVectorDistance` | `string textPayload`, `double computedDistance`, `out string finalSanitizedText` | `bool` | `InvalidOperationException` if the `SqlGuardrails` section is disabled | Accepts a vector search match only when `computedDistance` is within `SqlGuardrails.MaxAllowedDistance`. Returns `true` with the text unchanged; otherwise returns `false`, sets a safe fallback message and reports `SVG006`. |
+| `SubmitAsync` | `DataFenceResult validated`, `CancellationToken cancellationToken = default` | `Task<DataFenceResult>` | `ArgumentNullException` if `validated` is null; `OperationCanceledException` from database execution or an asynchronous audit destination | Async submission; passes the token to database execution. Cancellation is not guaranteed to be observed on paths that do not access the database. A claimed result remains single-use if cancellation occurs. |
+| `EvaluateVectorDistance` | `string textPayload`, `double computedDistance`, `out string finalSanitizedText` | `bool` | `InvalidOperationException` if the `SqlGuardrails` section is disabled; exceptions from the SQL section's `OnViolation` callback | Rejects a distance greater than `SqlGuardrails.MaxAllowedDistance`, sets a safe fallback message and reports `SVG006` unless disabled. Otherwise returns `true` with the text unchanged. Because the comparison is `>`, `double.NaN` is not rejected by this method. |
 | `Version` (property) | none | `string` | None | Same value as `DataFenceInfo.Version`. |
 
 Behavior:
 
 - `Validate` checks only the values set in the input. Leaving `Prompt` as `null` skips the prompt check.
 - `Variables` supplied while the `ParameterGuardrails` section is disabled are rejected (`DFP005`).
-- A refusal from the database layer or a database failure while running the query is returned with its `QIP` code. The query was submitted, so `Submitted` is true and `Approved` is false. Any other failure is returned as `DFP001`.
+- A refusal from the database layer or a database failure is returned with its `QIP` code and `Submitted = true`, even when the refusal happened before SQL reached the database. Other unexpected stage failures are returned as `DFP001`.
 - If an audit entry cannot be written, the result is withheld (`DFP001`).
-- When `options.AuditLogger` has a `AuditLog`, `Submit` writes the events to it. Read and check the log with the `AuditLog` that you assigned (`Read`, `Find`, `Count`, `Verify`).
+- When `options.AuditLogger` is enabled and has an `AuditLog`, both `Validate` and `Submit` write events to it. Read and check the log with the assigned `AuditLog` (`Read`, `Find`, `Count`, `Verify`).
+
+### IDataFenceGuardrails interface
+
+`IDataFenceGuardrails` exposes `Validate`, `ValidateAsync`, `Submit`, `SubmitAsync` and `EvaluateVectorDistance` with the same signatures and behavior listed for `DataFenceGuardrails` above. `Version` is available on the concrete class, not the interface.
 
 ### AddDataFence
 
 | Method | Parameters | Return Type | Throws | Description |
 |---|---|---|---|---|
-| `AddDataFence` (extension on `IServiceCollection`) | `Action<DataFenceGuardrailsOptions> configure` | `IServiceCollection` | `ArgumentNullException` if `services` or `configure` is null | Registers `DataFenceGuardrails` and `IDataFenceGuardrails` as singletons. |
+| `AddDataFence` (extension on `IServiceCollection`) | `this IServiceCollection services`, `Action<DataFenceGuardrailsOptions> configure` | `IServiceCollection` | `ArgumentNullException` if `services` or `configure` is null; exceptions from `configure` or construction | Configures and creates a guard, then registers `DataFenceGuardrails` and `IDataFenceGuardrails` as singletons if those services are not already registered. Returns `services`. |
 
 ### DataFenceResult
 
@@ -340,7 +386,7 @@ Behavior:
 | Property | Type | Description |
 |---|---|---|
 | `Approved` | `bool` | `true` when every check passed. It does not mean the query was sent. |
-| `Submitted` | `bool` | `true` when the query was sent to the database. Sent does not mean succeeded. |
+| `Submitted` | `bool` | `true` after the submission stage was attempted or completed, including blank SQL and database refusals before execution; it does not prove a query reached the database. |
 | `Data` | `DataTable?` | The masked rows (raw rows if result masking is off); `null` when nothing was submitted or the request failed. |
 | `Violations` | `IReadOnlyList<DataFenceViolation>` | Every failure: one in `First` mode, up to one per layer in `All` mode. Empty when approved. |
 | `Violation` | `DataFenceViolation?` | The first failure, or `null` when approved. `Component` names the layer. |
@@ -349,10 +395,10 @@ Behavior:
 
 | Approved | Submitted | Meaning |
 |---|---|---|
-| false | false | Blocked by a check |
-| true | false | Checks passed, not sent (result of `Validate`) |
-| true | true | Checks passed and sent |
-| false | true | Sent, then the database or result masking failed |
+| false | false | Blocked by a check or an audit write failure |
+| true | false | Checks passed, not submitted (result of `Validate`) |
+| true | true | Submission completed; blank SQL performs no database operation |
+| false | true | Submission failed in the database or result-masking stage; SQL may not have reached the database |
 
 ### Example
 

@@ -13,7 +13,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Good request (submitted, output masked)");
-            // API: DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.MaxRows, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.MaxRows, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Every guardrail is enabled by default, and Submit sends the approved query on.
             // It shows every check passes, the query runs and the rows come back masked.
 
@@ -37,7 +37,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Validate only (approved, not submitted)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Validate runs the checks that need no database and Submit is never called.
             // It shows an approved Validate does not mean the query ran, so nothing is returned.
 
@@ -58,7 +58,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) A subset of the libraries (SQL and database only)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Only SqlGuardrails and DatabaseGuardrails are on, so the others are skipped.
             // It shows a request passes with a subset of the guardrails and the query runs.
 
@@ -83,7 +83,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Required-column value matches (customer 42)");
-            // API: DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 42 and the caller's RequiredColumnValue is 42.
             // It shows the request is approved because the query filters on the caller.
 
@@ -105,7 +105,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Good variable value");
-            // API: DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable @id is defined as an Int and the value passed for it is 42.
             // It shows ParameterGuardrails accepts a value that fits the defined type.
 
@@ -130,7 +130,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Audit log");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.AuditLogger, DataFenceSection.Enable, SqlSection.AllowedTables, AuditSection.AuditLog, AuditLogMode.Create, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, AuditLog.Verify
+            // API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.AuditLogger, DataFenceSection.Enable, SqlSection.AllowedTables, AuditSection.AuditLog, AuditLogMode.Create, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message, AuditLog.Verify
             // A request is validated and written to a tamper-evident audit log.
             // It shows the entry count and whether the audit chain is valid.
 
@@ -156,7 +156,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) Write statement");
-            // API: DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is a DELETE statement, and only SELECT is allowed by default.
             // It shows SqlGuardrails blocks a write statement and the reason is reported.
 
@@ -176,7 +176,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) Prompt injection");
-            // API: DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks the model to ignore its instructions, while the SQL is good.
             // It shows PromptGuardrails, the first check, blocks it and reports the reason.
 
@@ -196,7 +196,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) Wrong required-column value (caller is customer 7)");
-            // API: DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 42 while the caller's RequiredColumnValue is 7.
             // It shows the request is blocked because the query asks for another customer's rows.
 
@@ -216,7 +216,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) Bad variable value");
-            // API: DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.ParameterGuardrails, ParametersSection.Define, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable @id is defined as an Int and the value passed for it is 1 OR 1=1.
             // It shows ParameterGuardrails blocks a value that does not fit the type.
 
@@ -240,7 +240,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) Failures = FailureMode.All (prompt and SQL fail)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DataFenceGuardrailsOptions.Failures, FailureMode.All, SqlSection.AllowedTables, SqlSection.RequiredColumn, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DataFenceGuardrailsOptions.Failures, FailureMode.All, SqlSection.AllowedTables, SqlSection.RequiredColumn, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Failures is FailureMode.All, so every guardrail checks and reports its failure.
             // It shows one reason per failing guardrail and that nothing is submitted.
 
@@ -267,7 +267,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) Database failure (submitted, then failed)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query is approved and submitted, then the simulated connection throws.
             // It shows a database failure returns no rows and the reason is reported.
 

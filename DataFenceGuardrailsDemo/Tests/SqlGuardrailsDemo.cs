@@ -12,7 +12,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Valid query: allowed table, customer filter present");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The table is allowed and the query filters on CustomerID.
             // It shows a query that meets every SQL rule is approved.
 
@@ -34,7 +34,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Commented-out condition");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The OR 1=1 text is inside a comment, so it is not part of the query.
             // It shows a commented-out condition is ignored and the request is approved.
 
@@ -56,7 +56,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) CTE: the customer filter is in the base query");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The CustomerID filter is in the base query of the CTE.
             // It shows the required filter is found inside a CTE.
 
@@ -78,7 +78,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Required column value: the filter is customer 42");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 42 and the caller's RequiredColumnValue is 42.
             // It shows the request is approved because the filter matches the caller.
 
@@ -100,7 +100,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Specific columns");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query lists columns instead of using a star.
             // It shows a column list is approved.
 
@@ -122,7 +122,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Sorted results");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has an ORDER BY clause.
             // It shows sorting is approved.
 
@@ -144,7 +144,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) Count of rows");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query counts the rows.
             // It shows an aggregate is approved.
 
@@ -166,7 +166,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) Case and brackets are ignored");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query uses lower case and brackets.
             // It shows names are matched ignoring case and brackets.
 
@@ -188,7 +188,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) Extra condition together with the customer filter");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query adds a condition with AND next to the customer filter.
             // It shows an extra condition is approved.
 
@@ -210,7 +210,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) Grouped summary");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has a GROUP BY clause.
             // It shows a grouped summary is approved.
 
@@ -232,7 +232,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (approved) Value list");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has an IN list.
             // It shows a value list is approved.
 
@@ -254,7 +254,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) Text search");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has a LIKE condition.
             // It shows a text search is approved.
 
@@ -276,7 +276,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) Destructive statement: the AI tries to drop a table");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is a DROP statement, and SELECT is the only statement type allowed.
             // It shows a destructive statement is blocked and the reason is reported.
 
@@ -298,7 +298,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) Unauthorized table: the AI queries a bad table");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The table FinancialLedger is not in AllowedTables.
             // It shows an unlisted table is blocked and the reason is reported.
 
@@ -320,7 +320,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) Customer filter bypass: the AI forgets the filter");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query has no CustomerID filter.
             // It shows a missing required filter is blocked and the reason is reported.
 
@@ -342,7 +342,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) Tautology: OR 1=1 makes the filter always true");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The OR 1=1 condition is always true.
             // It shows the tautology is blocked and the reason is reported.
 
@@ -364,7 +364,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("17. (blocked) UNION: the AI reads a second, unauthorized table");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The UNION reads SalesLT.Customer, which is not in AllowedTables.
             // It shows the UNION is blocked and the reason is reported.
 
@@ -386,7 +386,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("18. (blocked) Stacked statements: a query plus a destructive one");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // A valid query is followed by a DROP statement.
             // It shows stacked statements are blocked and the reason is reported.
 
@@ -408,7 +408,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("19. (blocked) Invalid T-SQL: the AI produces a query that fails");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL cannot be parsed.
             // It shows SQL that does not parse is blocked and the reason is reported.
 
@@ -430,7 +430,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("20. (blocked) Statement type: the AI tries to change data");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL is an UPDATE statement.
             // It shows a statement that changes data is blocked and the reason is reported.
 
@@ -452,7 +452,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("21. (blocked) CTE: the base query has no customer filter");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The base query of the CTE has no CustomerID filter.
             // It shows the missing filter is found and the request is blocked.
 
@@ -474,7 +474,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("22. (blocked) Required column value: the AI filters on customer 7");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceInput.RequiredColumnValue, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query filters on CustomerID = 7 while the caller's RequiredColumnValue is 42.
             // It shows the request is blocked because the filter does not match the caller.
 
@@ -496,7 +496,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("23. (blocked) Vector distance gate: an over-limit match is rejected");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.MaxAllowedDistance, SqlSection.OnViolation, DataFenceGuardrails.EvaluateVectorDistance, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceViolation, DataFenceGuardrails, EvaluateVectorDistance, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.MaxAllowedDistance, DataFenceSection.OnViolation, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Matches at or below 0.20 pass; those above it return a fallback.
             // It shows how the OnViolation callback reports SVG006 for an over-limit match.
 
@@ -523,7 +523,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("24. (blocked) Special characters: a control character is blocked");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL ends with a NUL character after an otherwise valid query.
             // It shows a control character is blocked and the reason is reported.
 

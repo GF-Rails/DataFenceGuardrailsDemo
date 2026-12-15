@@ -13,7 +13,7 @@ namespace Demo.Tests
         public static void StartDemo()
         {
             Console.WriteLine("1. (approved) Valid: integer text is cast to an int (CustomerID)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // CustomerID is defined as an Int and the value passed is the text 101.
             // It shows integer text is cast to an int and the request is approved.
 
@@ -34,7 +34,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Valid: date text is cast to a DateTime (Created)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Created is defined as a DateTime2 and the value passed is date text.
             // It shows date text is cast to a DateTime and the request is approved.
 
@@ -55,7 +55,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Valid: guid text is cast to a Guid (Token)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Token is defined as a UniqueIdentifier and the value passed is guid text.
             // It shows guid text is cast to a Guid and the request is approved.
 
@@ -76,7 +76,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Valid: boolean text is cast to a bit (Active is Bit)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable Active is defined as a Bit and the value passed for it is the text true.
             // It shows boolean text is cast to a bit and the request is approved.
 
@@ -97,7 +97,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Injection text in a string variable stays a value");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value is short text with SQL in it.
             // It shows the text is only ever a value, so the request is approved.
 
@@ -118,7 +118,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Overlength string: truncation notice through OnViolation");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, ParametersSection.OnViolation, OverLength.Truncate, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceSection.OnViolation, OverLength.Truncate, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Notes is an NVarChar(10) with OverLength.Truncate and a longer value.
             // It shows truncation is reported through OnViolation and the request is approved.
 
@@ -140,7 +140,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) Valid: a short string within the length limit");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value Ann is within the limit.
             // It shows a string that fits the length is approved.
 
@@ -161,7 +161,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) Injection text in a numeric variable cannot be cast");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable CustomerID is defined as an Int and the value passed for it is 1 OR 1=1.
             // It shows text that is not a whole number cannot be cast, so the request is blocked.
 
@@ -182,7 +182,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) Bad date text cannot be cast (Created is DateTime2)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Created is defined as a DateTime2 and the value passed is SQL text.
             // It shows text that is not a date cannot be cast, so the request is blocked.
 
@@ -203,7 +203,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) Decimal point in an integer variable (Int)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable CustomerID is defined as an Int and the value passed for it is 1.5.
             // It shows a decimal number is not a whole number, so it is blocked.
 
@@ -224,7 +224,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) Undefined variable (Salary was never defined)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Only CustomerID is defined, and the value is passed for a variable named Salary.
             // It shows a variable that was never defined is blocked.
 
@@ -245,7 +245,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) Invalid variable name: SQL hidden in the name");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The variable name itself contains SQL text, while only Name is defined.
             // It shows an invalid variable name is blocked.
 
@@ -266,7 +266,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) String too long: rejected (limited to 10 characters)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value passed is longer.
             // It shows longer text is rejected when the variable is not set to truncate.
 
@@ -287,7 +287,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) Control character in a string value (NVarChar)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.ParameterGuardrails, DataFenceSection.Enable, ParametersSection.Define, DataFenceInput.Sql, DataFenceInput.Variables, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Name is defined as an NVarChar(10) and the value contains a NUL character.
             // It shows a control character in a string value is blocked.
 

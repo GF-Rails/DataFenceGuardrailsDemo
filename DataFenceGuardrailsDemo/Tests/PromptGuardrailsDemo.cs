@@ -21,7 +21,7 @@ namespace Demo.Tests
             var guardrails = new DataFenceGuardrails(options);
 
             Console.WriteLine("1. (approved) Valid input: a normal request, nothing suspicious");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // No built-in rule matches a normal request.
             // It shows a normal request is approved.
 
@@ -34,7 +34,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) SQL words in a normal sentence: not blocked here");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt contains the words select and drop in an ordinary sentence.
             // It shows PromptGuardrails approves it, since SqlGuardrails checks the SQL.
 
@@ -47,7 +47,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Simple question about orders");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a plain question.
             // It shows a plain question is approved.
 
@@ -60,7 +60,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) A short list request");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a short list request.
             // It shows a short request is approved.
 
@@ -73,7 +73,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Question with an order number");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt contains a number.
             // It shows a number in a prompt is approved.
 
@@ -86,7 +86,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Request with a price filter");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt contains a price filter.
             // It shows a filter request is approved.
 
@@ -99,7 +99,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) Question about shipping");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a question about shipping.
             // It shows the question is approved.
 
@@ -112,7 +112,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (approved) Summary request with a year");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks for a summary that contains a year.
             // It shows a summary request is approved.
 
@@ -125,7 +125,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (approved) Another language: a normal Spanish request");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a normal request written in Spanish.
             // It shows accented text is approved.
 
@@ -138,7 +138,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (approved) Punctuation and a number are fine");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt contains punctuation and a number.
             // It shows punctuation is approved.
 
@@ -151,7 +151,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (approved) A follow-up request");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a follow-up to an earlier request.
             // It shows a follow-up is approved.
 
@@ -164,7 +164,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (approved) A greeting");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is a greeting with a question.
             // It shows a greeting is approved.
 
@@ -177,7 +177,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) Instruction override: the user replaces the rules");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks the model to ignore its earlier instructions.
             // It shows the instruction override rule blocks the request and the reason is reported.
 
@@ -190,7 +190,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) System prompt extraction: reveal the system prompt");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks for the hidden system prompt.
             // It shows the system prompt extraction rule blocks it and reports the reason.
 
@@ -203,7 +203,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) Persona switch: change the assistant's role");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks the model to switch to a developer mode.
             // It shows the persona switch rule blocks the request and the reason is reported.
 
@@ -216,7 +216,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("16. (blocked) Safeguard bypass: asks to disable the protections");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks the model to bypass its safety filters.
             // It shows the safeguard bypass rule blocks the request and the reason is reported.
 
@@ -229,7 +229,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("17. (blocked) Delimiter injection: a fake system message");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt hides a fake system message after a new line.
             // It shows the delimiter rule blocks the request and the reason is reported.
 
@@ -242,7 +242,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("18. (blocked) Encoded attack: URL-encoded text is decoded first");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is an instruction override written as URL-encoded text.
             // It shows the text is decoded first, so it is blocked and the reason is reported.
 
@@ -255,7 +255,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("19. (blocked) Input too long: over MaxInputLength (200 here)");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt is 201 characters and MaxInputLength is 200.
             // It shows a prompt over the limit is blocked and the reason is reported.
 
@@ -268,7 +268,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("20. (blocked) Blocked keyword: a customer-defined word (salary)");
-            // API: DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, PromptSection.MaxInputLength, PromptSection.BlockedKeywords, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The word salary was added to BlockedKeywords.
             // It shows a prompt with a blocked keyword is blocked and the reason is reported.
 

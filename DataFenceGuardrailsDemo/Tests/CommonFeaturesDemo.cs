@@ -12,7 +12,7 @@ namespace Demo.Tests
         public static async Task StartDemo()
         {
             Console.WriteLine("1. (approved) Disable a rule: LQF012 off, prompt extraction passes");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, RuleSettings.DisableRule, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // DisableRule switches the rule LQF012 off for this instance only.
             // It shows the prompt that LQF012 would block is approved when the rule is off.
 
@@ -32,7 +32,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Default settings: a good prompt passes");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The Prompt guardrail runs with its default rules and default severities.
             // It shows a normal question matches no rule and is approved.
 
@@ -51,7 +51,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Raise severity: LQF011 to Critical, good prompt ok");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // SetSeverity changes only the severity label that an LQF011 event carries.
             // It shows a prompt that matches no rule is approved whatever severity is set.
 
@@ -71,7 +71,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Lower severity: LQF012 to Warning, good prompt ok");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Warning, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Warning, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // SetSeverity lowers the label that an LQF012 event carries to Warning.
             // It shows a prompt that matches no rule is approved, so no event is reported.
 
@@ -91,7 +91,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Disable a rule: LQF013 off, persona switch passes");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // DisableRule switches the rule LQF013 off, so a request to change role is not checked.
             // It shows the developer mode prompt is approved because no other rule matches it.
 
@@ -111,7 +111,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Disable a rule: LQF014 off, safeguard bypass passes");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // DisableRule switches the rule LQF014 off, so a safeguard bypass is not checked.
             // It shows the bypass prompt is approved because no other rule matches it.
 
@@ -131,7 +131,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (approved) Per-instance settings: the same prompt passes on two");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Two guardrails objects are created, and only the second has LQF012 set to Critical.
             // It shows a setting changes only its own instance and both approve the good prompt.
 
@@ -160,7 +160,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) Default severity: each rule reports its own default");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // No severity is changed, so the event carries the default severity of the rule.
             // It shows the instruction override prompt is blocked with the default severity.
 
@@ -179,7 +179,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) Raise severity: LQF011 set to Critical");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // SetSeverity raises the label of an LQF011 event to Critical.
             // It shows the prompt is blocked and the event carries the severity that was set.
 
@@ -199,7 +199,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) Lower severity: LQF012 set to Warning, still blocked");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Warning, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Warning, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // SetSeverity lowers the label of an LQF012 event to Warning.
             // It shows the severity only labels the event, and the prompt is still blocked.
 
@@ -219,7 +219,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) Lower severity of a rule: LQF014 set to Info");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Info, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Info, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // SetSeverity lowers the label of an LQF014 event to Info.
             // It shows the safeguard bypass prompt is still blocked and the event carries Info.
 
@@ -239,7 +239,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) Disable one rule: LQF013 off, override still caught");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.DisableRule, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // DisableRule switches off only LQF013, so the other Prompt rules are still checked.
             // It shows the persona prompt passes and the instruction override prompt is blocked.
 
@@ -265,7 +265,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("13. (blocked) Settings are per instance: same input, two setups");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Two guardrails objects check one prompt, and only the second sets LQF012 Critical.
             // It shows both block the prompt and only the second reports the Critical label.
 
@@ -294,7 +294,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("14. (blocked) Another layer: SVG007 on the SQL layer is Critical");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.SqlGuardrails, DataFenceSection.Enable, SqlSection.AllowedTables, DataFenceSection.Rules, RuleSettings.SetSeverity, Severity.Critical, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The SQL layer uses Rules.SetSeverity exactly like the Prompt layer, here for SVG007.
             // It shows the TRUNCATE statement is blocked and the event carries the Critical label.
 
@@ -315,7 +315,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("15. (blocked) ValidateAsync: the same check, awaited");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceGuardrails.ValidateAsync, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, ValidateAsync, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.PromptGuardrails, DataFenceSection.Enable, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // ValidateAsync does the same check as Validate and is awaited, for web apps.
             // It shows the instruction override prompt is blocked with the same result as Validate.
 

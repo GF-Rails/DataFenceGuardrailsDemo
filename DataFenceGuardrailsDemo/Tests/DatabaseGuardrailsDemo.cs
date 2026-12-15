@@ -18,7 +18,7 @@ namespace Demo.Tests
             }
 
             Console.WriteLine("1. (approved) Plain SELECT");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // An approved query is sent to the connection you own, and Submit returns the rows.
             // It shows a plain SELECT is approved and three rows come back.
 
@@ -40,7 +40,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (approved) Specific columns");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query names the columns it needs instead of asking for every column.
             // It shows a SELECT of chosen columns is approved and the rows come back.
 
@@ -62,7 +62,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("3. (approved) Filtered query");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query uses a WHERE clause to select only some rows.
             // It shows a filtered SELECT is approved and the rows come back.
 
@@ -84,7 +84,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("4. (approved) Sorted query");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query uses ORDER BY to sort the rows.
             // It shows a sorted SELECT is approved and the rows come back.
 
@@ -106,7 +106,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("5. (approved) Count of rows");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The query uses COUNT(*), so one row with the total comes back.
             // It shows an aggregate SELECT is approved and one row comes back.
 
@@ -128,7 +128,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("6. (approved) Row cap (MaxRows = 5): only 5 rows are returned");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.MaxRows, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.MaxRows, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // MaxRows is read when DataFenceGuardrails is created and caps the rows returned.
             // It shows the result is still approved and only the first 5 rows are returned.
 
@@ -151,7 +151,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("7. (blocked) DELETE");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The statement tries to delete rows, and the guardrail accepts only queries.
             // It shows the DELETE is blocked and the reason is reported.
 
@@ -172,7 +172,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("8. (blocked) UPDATE");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The statement tries to change rows, and the guardrail accepts only queries.
             // It shows the UPDATE is blocked and the reason is reported.
 
@@ -193,7 +193,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("9. (blocked) Stacked statements");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The text holds two statements, and the guardrail accepts one statement per request.
             // It shows the stacked statements are blocked and the reason is reported.
 
@@ -214,7 +214,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("10. (blocked) DisableDatabaseAccess = true");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.DisableDatabaseAccess, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.DisableDatabaseAccess, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // DisableDatabaseAccess = true switches database access off, so nothing is sent.
             // It shows even a plain SELECT is blocked and the reason is reported.
 
@@ -236,7 +236,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("11. (blocked) Forced command timeout (Database.CommandTimeout)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.CommandTimeout, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DatabaseSection.Connection, DatabaseSection.CommandTimeout, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // CommandTimeout limits every command: 30 seconds by default, 2 seconds here.
             // It shows the slow command is stopped and the timeout code QIP015 is reported.
 
@@ -266,7 +266,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("12. (blocked) No connection set (Database.Connection is not set)");
-            // API: DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.DisableAllGuardrails, DataFenceGuardrailsOptions.DatabaseGuardrails, DataFenceSection.Enable, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // No Connection is set, so there is nothing to run the SQL on.
             // It shows the request is blocked with code QIP009 and the reason is reported.
 

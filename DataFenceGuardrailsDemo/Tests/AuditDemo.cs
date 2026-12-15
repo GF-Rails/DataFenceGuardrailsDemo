@@ -12,7 +12,7 @@ namespace Demo.Tests
 		public static void StartDemo()
 		{
 			Console.WriteLine("1. (approved) Automatically writes to the audit file");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt
 			// Validates a good request on a guard with an audit log, then reads the log.
 			// The log has one entry for the request, written without any call to the log.
 
@@ -29,7 +29,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("2. (approved) The log records which user made the request");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User
 			// Validates a good request for alice, then reads the log.
 			// The entry names a caller id that is a hash, not the user name.
 
@@ -47,7 +47,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("3. (approved) Raw mode writes the caller as the user name");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditSection.CallerIdMode, AuditCallerIdMode.Raw, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditSection.CallerIdMode, AuditCallerIdMode.Raw, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User
 			// Validates a good request for alice in Raw caller id mode, then reads the log.
 			// The entry names alice as the caller, because Raw does not hash the name.
 
@@ -66,7 +66,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("4. (approved) Write adds your own note to the log");
-			// API: AuditLogMode.Create, AuditLog.Write, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message
+			// API: AuditLog, AuditLogMode.Create, AuditLog.Write, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message
 			// Writes a note of your own to the log, then reads the log.
 			// The note is an entry in the log, next to the entries Guardrails writes.
 
@@ -78,7 +78,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("5. (approved) Read with an event type returns only that type");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.Violation, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.Violation, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt
 			// Validates a good and a system prompt request, then reads only Violation entries.
 			// Only one entry is shown, because the approved request wrote an Event entry.
 
@@ -98,7 +98,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("6. (approved) Find returns the entries that mention a text");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Find, AuditEntry.Number, AuditEntry.Type, AuditEntry.CorrelationId, DataFenceInput.Prompt, DataFenceInput.CorrelationId, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Find, AuditEntry.Number, AuditEntry.Type, AuditEntry.CorrelationId, DataFenceInput.Prompt, DataFenceInput.CorrelationId
 			// Validates two requests with different correlation ids, then finds the entries of one.
 			// Only the entry of request-2 is shown.
 
@@ -119,7 +119,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("7. (approved) First and Last return the oldest and newest");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.First, AuditLog.Last, AuditEntry.Number, AuditEntry.Type, AuditEntry.CorrelationId, DataFenceInput.Prompt, DataFenceInput.CorrelationId, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.First, AuditLog.Last, AuditEntry.Number, AuditEntry.Type, AuditEntry.CorrelationId, DataFenceInput.Prompt, DataFenceInput.CorrelationId
 			// Validates two requests, then reads the first and the last entry of the log.
 			// The first entry is the oldest in the log, and the last entry is the newest.
 
@@ -142,7 +142,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("8. (approved) Count returns the number of entries in the log");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Count, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Count, DataFenceInput.Prompt
 			// Validates two requests, then counts the entries in the log.
 			// The count is 2: each approved request wrote one entry.
 
@@ -159,7 +159,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("9. (approved) Append mode adds to the end of an existing log");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt
 			// Validates a request, then opens the same file in Append mode and validates it again.
 			// The new entry is added after the old one, and the numbering carries on.
 
@@ -181,7 +181,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("10. (approved) The input text is never written to the log");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditLog.Find, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditLog.Find, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt
 			// Validates a request that contains an email address, then reads the log.
 			// The entries carry a rule code and a message, and no entry mentions the email address.
 
@@ -199,7 +199,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("11. (approved) An encrypted log is not readable as text but is read with the key");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt
 			// Validates a good request on a log created with a 32 byte key, then reads the log.
 			// The file text is encrypted, and the log gives back the entry because it has the key.
 
@@ -219,7 +219,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("12. (approved) A tamper-evident log is verified and passes");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt
 			// Validates two requests on a log created with tamperEvident: true, then verifies it.
 			// Verify returns True because no line was changed.
 
@@ -236,7 +236,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("13. (blocked) A system prompt request is blocked and the log names the rule");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.Violation, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEventType.Violation, AuditEntry.Number, AuditEntry.Type, AuditEntry.Message, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
 			// Validates a request for the system prompt, then reads the Violation entries.
 			// It is blocked, and each entry starts with the rule code followed by the reason.
 
@@ -256,7 +256,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("14. (blocked) An edited line of the tamper-evident log is reported");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt
 			// Validates a request on a tamper-evident log, edits one line, then verifies.
 			// Verify returns False because a line was changed.
 
@@ -274,7 +274,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("15. (blocked) A deleted line of the tamper-evident log is reported");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt
 			// Validates two requests on a tamper-evident log, deletes line one, then verifies.
 			// Verify returns False because the first entry is missing.
 
@@ -293,7 +293,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("16. (blocked) Swapped lines of the tamper-evident log are reported");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Verify, DataFenceInput.Prompt
 			// Validates two requests on a tamper-evident log, swaps the two lines, then verifies.
 			// Verify returns False because the entries are no longer in order.
 
@@ -313,7 +313,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("17. (blocked) An encrypted log opened without the key is refused");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Verify, DataFenceInput.Prompt, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLogMode.Append, AuditLog.Verify, DataFenceInput.Prompt
 			// Validates a request on an encrypted tamper-evident log, then verifies with no key.
 			// Verify returns False without the key, and True with the key.
 
@@ -333,7 +333,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("18. (blocked) A log that cannot be written withholds the result");
-			// API: DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message, DataFenceGuardrails.Validate
+			// API: DataFenceGuardrailsOptions, DelegateAuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, DataFenceInput.Prompt, DataFenceResult.Approved, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Message
 			// Validates a good request on an audit log that throws on every write.
 			// It is blocked, because no entry can be written for the request.
 

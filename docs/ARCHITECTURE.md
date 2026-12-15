@@ -17,14 +17,14 @@ This document describes how the components fit together and where each trust bou
 ## Purpose
 
 DataFence Guardrails is a Defense-in-Depth pipeline of seven layers that enforces zero-trust boundaries
-between raw AI output and SQL Server. Every request passes through the layers you turn on, and the first rejection stops it.
+between raw AI output and SQL Server. Enabled layers check the parts of a request that apply; a rejected request is not submitted.
 
 **Read-only by design.** Guardrails lets AI read your SQL Server data safely. It allows a single read-only SELECT and rejects everything else (UPDATE, INSERT, DELETE, MERGE, EXEC, multiple statements). This is deliberate: AI should not change data with direct SQL. To let AI change data, expose each change as a custom tool or method and run it through DataFence AgentShield, which adds typed arguments, authorization, approvals and recovery.
 
 
 ## Pipeline flow
 
-In this document a "pipeline" means the fixed sequence of stages that one request passes through, each stage being one component. The first stage that rejects the request stops it; nothing after that stage runs.
+In this document a "pipeline" means the fixed sequence of stages that process a request. By default, validation stops at the first rejection. With `Failures = All`, the remaining pre-submission checks also run, but a rejected request is not submitted.
 
 ```
  prompt
@@ -51,7 +51,7 @@ In this document a "pipeline" means the fixed sequence of stages that one reques
  AuditLogger           tamper-evident log of every event
 ```
 
-`DataFenceGuardrails` runs these stages in this order for you. `Validate` runs prompt, SQL, schema and parameters and never touches the database; `Submit` then runs database, result masking and audit. Layers you turn off are skipped. With `Failures = All`, every pre-submission check runs and each failing layer reports its first violation; nothing is submitted if any failed. `DataFenceGuardrails` is the only public entry point; the individual layers are internal and cannot be called on their own.
+`DataFenceGuardrails` runs the applicable stages in this order. `Validate` runs prompt, SQL, schema and parameter checks and never touches the database; `Submit` then runs database execution and result masking. When audit is enabled and a destination is configured, both calls write audit events. Layers you turn off are skipped. With `Failures = All`, the applicable pre-submission checks run and each failing layer reports its first violation; nothing is submitted if any failed. A failed initial request check can stop validation before those checks run.
 
 ## Defense in depth
 
@@ -69,8 +69,9 @@ No single layer is trusted to stop everything. Each layer assumes the one before
 
 ## Layer boundaries
 
-- Layers never reference each other and are not called directly. You work with `DataFenceGuardrails`, `DataFenceGuardrailsOptions` and the input, result and violation types.
-- Customer code needs only `using DataFence.Guardrails;` plus the .NET namespaces it uses. The public types you name, such as `Severity`, `DataFenceViolation` and `OverLength`, are in that namespace.
+- The pipeline entry is `DataFenceGuardrails`. It owns construction and ordering of the seven layers and uses `DataFenceGuardrailsOptions`, `DataFenceInput`, `DataFenceResult` and `DataFenceViolation`.
+- Configure individual layers through the sections of `DataFenceGuardrailsOptions`.
+- Customer code needs only `using DataFence.Guardrails;` plus the .NET namespaces it uses. Public types, such as `Severity`, `DataFenceViolation`, `OverLength`, `AuditLog` and `DataFenceUser`, are in that namespace.
 - Every guardrail reports a rejection as exactly one `DataFenceViolation` with a stable code. `DataFenceResult` also exposes `ErrorCode` and `ErrorMessage` for the first violation.
 - All nine DLLs share one version, company (DataFence) and product (DataFence Guardrails). `DataFenceInfo.Report()` loads each DLL, lists its version and flags a `MISMATCH` or a `NOT FOUND` DLL, so one text identifies exactly what is installed.
 - Any rule can have its severity overridden or be disabled through the `Rules` property of each section of `DataFenceGuardrailsOptions`. Severity only labels the event and does not change the verdict.
@@ -82,9 +83,9 @@ The database layer is the only layer that can reach a database. Every other laye
 - `SqlGuardrails` and `SchemaGuardrails` parse SQL in memory.
 - `ParameterGuardrails` only builds parameter objects.
 - `AuditLogger` writes only to the destination you give it (`AuditLog`), for example an `AuditLog` file.
-- `DataFenceGuardrails` reaches the database only through the database layer, in `Submit`, using the connection you supply.
+- `DataFenceGuardrails` reaches the database only through the database layer, in `Submit` or `SubmitAsync`, using the connection you supply.
 
-To guarantee that no database is reached, set `options.DatabaseGuardrails.DisableDatabaseAccess = true`; every entry point then fails with `QIP008`. Alternatively, call only `Validate` and run the checked SQL yourself.
+Set `options.DatabaseGuardrails.DisableDatabaseAccess = true` to prevent the pipeline from executing SQL against a database; a submission that attempts database access is refused with `QIP008`. `Validate` and `ValidateAsync` do not execute SQL. Executing SQL separately bypasses the pipeline's database execution and result-masking protections.
 
 ## Fail-closed behavior
 
@@ -103,8 +104,8 @@ To guarantee that no database is reached, set `options.DatabaseGuardrails.Disabl
 - `AuditLogger` is tamper-evident, not immutable: someone with file access can still truncate the end or replace the whole file. Encryption (optional, key supplied by you and never stored by the library) hides the whole line.
 - An encrypted log cannot be read in an editor and can only be checked with `AuditLog.Verify()` on a log opened with the key. Keep the key outside the log; a lost key means the file can no longer be verified or continued.
 - Events never carry the prompt or SQL text. The caller id comes from `DataFenceInput.User` (hashed by default, `anonymous` when absent). A failing destination withholds the result.
-- Audit is set up differently from AgentShield, OutputGuard and RagGuard. Those take the audit destination as a constructor argument. DataFenceGuardrails is built from layers, each with its own section and `Enable()`/`Disable()`, so the destination is set with `options.AuditLogger.AuditLog`. The destination type, file format, caller id handling and `Verify` call are the same in all four. Each component has its own independent audit destination; logs are not shared between components.
+- Audit is set up differently from AgentShield, OutputGuard and RagGuard. Those take the audit destination as a constructor argument. DataFenceGuardrails is built from layers, each with its own section and `Enable()`/`Disable()`, so the destination is set with `options.AuditLogger.AuditLog`. Public destination types include `IAuditLog`, `AuditLog`, `DelegateAuditLog` and `NullAuditLog`. The destination type, file format, caller id handling and `Verify` call are the same in all four. Each component has its own independent audit destination; logs are not shared between components.
 - Instances are thread-safe once configured; configure options before sharing an instance.
 
-There is one Validate method. It takes a DataFenceInput that holds the values of one request (Prompt, Sql, Variables, RequiredColumnValue, CorrelationId). Options hold the shared settings and the input holds the per-request values, so no call needs null or named arguments. A value that no turned-on layer uses would go unchecked, so it is rejected (DFP005).
+`Validate` takes a `DataFenceInput` that holds the values of one request (Prompt, Sql, Variables, RequiredColumnValue, CorrelationId and User). `ValidateAsync` checks cancellation between stages and passes the token to the audit destination; a synchronous check or a destination that ignores cancellation must return before cancellation is observed. An audit event already written is not rolled back. Options hold shared settings and the input holds per-request values, so each call is explicit. `Submit` and `SubmitAsync` consume an approved result; both submit only once. A value that no turned-on layer uses would go unchecked, so it is rejected (DFP005).
 

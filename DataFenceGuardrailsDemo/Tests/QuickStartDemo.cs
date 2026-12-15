@@ -19,7 +19,7 @@ namespace Demo.Tests
             var guardrails = new DataFenceGuardrails(options);
 
             Console.WriteLine("1. (approved) A good request");
-            // API: DataFenceInput.Prompt, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Prompt, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // Validate runs every guardrail and Submit sends the approved SQL to the database.
             // It shows the rows are returned to the caller and the request is approved.
 
@@ -35,7 +35,7 @@ namespace Demo.Tests
             Console.WriteLine();
 
             Console.WriteLine("2. (blocked) A prompt injection");
-            // API: DataFenceInput.Prompt, DataFenceInput.Sql, DataFenceGuardrails.Validate, DataFenceGuardrails.Submit, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
+            // API: DataFenceGuardrailsOptions, DataFenceGuardrails, DataFenceInput, Validate, Submit, DataFenceGuardrailsOptions.SqlGuardrails, SqlSection.AllowedTables, SqlSection.RequiredColumn, DataFenceGuardrailsOptions.SchemaGuardrails, SchemaSection.AddTable, DataFenceGuardrailsOptions.DatabaseGuardrails, DatabaseSection.Connection, DataFenceInput.Prompt, DataFenceInput.Sql, DataFenceResult.Approved, DataFenceResult.Data, DataFenceResult.Violations, DataFenceViolation.Code, DataFenceViolation.Severity, DataFenceViolation.Message
             // The prompt asks the model to ignore its instructions, while the SQL itself is good.
             // It shows a blocked request is never submitted and the reason is reported.
 
