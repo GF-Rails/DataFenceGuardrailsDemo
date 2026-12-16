@@ -29,7 +29,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("2. (approved) The log records which user made the request");
-			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, DataFenceUser, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User, DataFenceUser.Create
 			// Validates a good request for alice, then reads the log.
 			// The entry names a caller id that is a hash, not the user name.
 
@@ -39,7 +39,7 @@ namespace Demo.Tests
 			var guardrails2 = new DataFenceGuardrails(options2);
 			var input2 = new DataFenceInput();
 			input2.Prompt = "Show me my recent orders";
-			input2.User = DemoOnly.GetUser("alice");
+			input2.User = DataFenceUser.Create("alice");
 
 			guardrails2.Validate(input2);
 			foreach (var entry in log2.Read())
@@ -47,7 +47,7 @@ namespace Demo.Tests
 			Console.WriteLine();
 
 			Console.WriteLine("3. (approved) Raw mode writes the caller as the user name");
-			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditSection.CallerIdMode, AuditCallerIdMode.Raw, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User
+			// API: DataFenceGuardrailsOptions, AuditLog, DataFenceGuardrails, DataFenceInput, DataFenceUser, Validate, DataFenceGuardrailsOptions.AuditLogger, AuditSection.AuditLog, AuditSection.CallerIdMode, AuditCallerIdMode.Raw, AuditLogMode.Create, AuditLog.Read, AuditEntry.Number, AuditEntry.Type, AuditEntry.CallerId, DataFenceInput.Prompt, DataFenceInput.User, DataFenceUser.Create
 			// Validates a good request for alice in Raw caller id mode, then reads the log.
 			// The entry names alice as the caller, because Raw does not hash the name.
 
@@ -58,7 +58,7 @@ namespace Demo.Tests
 			var guardrails3 = new DataFenceGuardrails(options3);
 			var input3 = new DataFenceInput();
 			input3.Prompt = "Show me my recent orders";
-			input3.User = DemoOnly.GetUser("alice");
+			input3.User = DataFenceUser.Create("alice");
 
 			guardrails3.Validate(input3);
 			foreach (var entry in log3.Read())

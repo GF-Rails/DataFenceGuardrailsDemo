@@ -14,18 +14,18 @@ between raw AI output and SQL Server.
 | Parameters | `ParameterGuardrails` | Typed, length-limited variables | No |
 | Database | `DatabaseGuardrails` | Runs the checked SELECT with a forced timeout and a row cap | Yes |
 | Result | `ResultGuardrails` | Masks card numbers, social security numbers, secrets and sensitive columns | No |
-| Audit | `AuditLogger` | Writes every violation and approved request to your audit destination | No |
+| Audit | `AuditLogger` | Writes validation and submission events to a configured audit destination | No |
 
-Every layer is on by default. Switch a layer off with `options.AuditLogger.Disable()` and back on with `Enable()`, or use `options.DisableAllGuardrails()` then `Enable()` on the layers you want (`EnableAll()` turns everything on). A disabled layer is skipped and its settings are kept but ignored, without error. An enabled layer with nothing configured passes everything through.
+Every layer is on by default. Switch a layer off with `options.AuditLogger.Disable()` and back on with `Enable()`, or use `options.DisableAllGuardrails()` then `Enable()` on the layers you want (`EnableAll()` turns everything on). A disabled layer is skipped and its settings are kept but ignored. An enabled layer can still perform checks with its default settings; for example, result masking is on by default.
 
 ## Which layer touches a database
 
-**Only the Database layer can reach a database.** The other layers inspect text or in-memory data.
+**Only the built-in Database layer executes SQL against a database.** Other built-in checks inspect text or in-memory data.
 
-- You create the connection and assign it to `options.DatabaseGuardrails.Connection`. You also dispose it; it is never disposed for you.
-- To guarantee no database access, set `options.DatabaseGuardrails.DisableDatabaseAccess = true` (default `false`); requests then fail with `QIP008`.
-- `Validate` runs the checks that need no database (prompt, SQL, schema, parameters) in that order and never touches the database. `Submit` is the only call that does, and only with an approved `Validate` result.
-- Use a least-privilege, read-only database login.
+- You create the connection and assign it to `options.DatabaseGuardrails.Connection`. You also dispose it; it is never disposed for you. Do not use the same connection concurrently unless its provider supports it.
+- To prevent database execution through the pipeline, set `options.DatabaseGuardrails.DisableDatabaseAccess = true` (default `false`); a submission that attempts database access is refused with `QIP008`.
+- `Validate` runs the checks that need no database (prompt, SQL, schema, parameters) in that order and never executes SQL. `Submit` is the pipeline call that can execute SQL, and only with an approved `Validate` result. Your classifier, audit destination and callbacks are customer-provided code and may perform their own I/O.
+- Use a least-privilege, read-only database login. ODBC is not supported.
 
 ## Getting started
 
@@ -35,7 +35,7 @@ Every layer is on by default. Switch a layer off with `options.AuditLogger.Disab
 
 var options = new DataFenceGuardrailsOptions();
 options.SqlGuardrails.AllowedTables.Add("SalesLT.SalesOrderHeader");
-options.SqlGuardrails.RequiredColumn = "CustomerID";   // every query must filter on this column (row isolation)
+options.SqlGuardrails.RequiredColumn = "CustomerID";   // require a reference in the WHERE clause
 options.SchemaGuardrails.AddTable("SalesLT.SalesOrderHeader");   // objects only, columns are not checked
 options.ParameterGuardrails.Define("id", SqlDbType.Int);
 options.DatabaseGuardrails.Connection = new SqlConnection(connectionString);   // you create and dispose it
@@ -61,18 +61,18 @@ else
 
 The input holds the values of one request, and `Validate` and `Submit` return a new result each time, so you only declare a `DataFenceResult` variable and never create one. A new `DataFenceInput` starts empty. Create a new input per request when requests set different properties. You can reuse one input when every check sets the same properties (for example only `Prompt`), because each check overwrites it. A property left over from an earlier check is checked again, or rejected (`DFP005`) if no turned-on layer uses it. Do not share one input between threads.
 
-Every rejection is a `DataFenceViolation` (component, stable `Code`, `Severity`, `Message`, `Input`, `TimestampUtc`). `result.ErrorCode` and `result.ErrorMessage` are shortcuts for the `Code` and `Message` of the first violation, and are `null` when the request is approved. `ErrorMessage` can contain exception text, SQL names or parser output, so log it but do not show it to end users or return it to an AI model.
+A blocked result reports a `DataFenceViolation` (component, stable `Code`, `Severity`, `Message`, `Input`, `TimestampUtc`). `result.ErrorCode` and `result.ErrorMessage` are shortcuts for the `Code` and `Message` of the first violation, and are `null` when the request is approved. `ErrorMessage` can contain exception text, SQL names or parser output, so log it securely but do not show it to end users or return it to an AI model.
 
 ## Options are fixed at construction
 
-DataFenceGuardrails copies its options when you create it, and validates them at that point. Changing the options object afterwards has no effect on a component that already exists, and no error or warning is raised. This is deliberate: a setting can never change while an async call is running. To apply a change, create a new DataFenceGuardrails from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data is not part of the options and is unaffected.
+DataFenceGuardrails copies its options when you create it and checks applicable settings such as `MaxRows`. Changing the options object afterwards has no effect on an existing component, and no error or warning is raised. To apply a change, create a new DataFenceGuardrails from the changed options (with dependency injection, change the configuration before the container builds the component). Per-request data and referenced objects such as the connection are not copied as part of the options snapshot.
 
 ## Common features (all layers)
 
 - Rule severity can be overridden by code and any rule can be disabled through the `Rules` property of each section. Severity only labels the event; a disabled rule only silences its report where the rule table says so.
-- Fail closed: unexpected failures are rejected with an internal-error code. `Validate` and `Submit` do not throw for rejected input, and exceptions from your `OnViolation` callbacks are swallowed.
-- `Validate` and `Submit` have `ValidateAsync` and `SubmitAsync` twins. Use the async versions in web apps and services (no thread is blocked while the database runs, and they can be cancelled); use the synchronous ones in console tools and scripts. The synchronous method never waits on a task.
-- Thread-safe once configured. Configure the options before sharing an instance.
+- Fail closed: unexpected failures are rejected with an internal-error code. `Validate` and `Submit` do not throw for rejected input. Check callbacks generally cannot change a verdict; the SQL callback invoked by `EvaluateVectorDistance` can throw to the caller.
+- `Validate` and `Submit` have `ValidateAsync` and `SubmitAsync` twins with cooperative cancellation. Some work remains synchronous, including prompt checks, classifier waiting, result loading and optional cost estimation.
+- Configure options before sharing an instance. A caller-owned connection, principal, callbacks and audit destination must also be safe for their intended use.
 - Dependency injection: `services.AddDataFence(o => ...)` registers `DataFenceGuardrails` and `IDataFenceGuardrails`.
 
 You only need `using DataFence.Guardrails;` (plus the .NET namespaces you use, such as `System.Data` for `SqlDbType`). `Severity`, `DataFenceViolation` and `OverLength` are in that namespace.
@@ -92,13 +92,13 @@ Settings: `MaxInputLength`, `NormalizeInput`, `AllowFormattingCharacters` (defau
 
 ## SQL layer
 
-Parses the SQL as T-SQL and allows only a single plain SELECT. Checks: no control or special characters (`SVG010`), valid syntax (`SVG001`), only SELECT statements (`SVG002`, `SVG007`), allowed tables (`SVG003`), required filter column for row isolation (`SVG004`) and no tautologies (`SVG005`).
+When `AllowedTables` is configured, this layer parses T-SQL and checks control or special characters (`SVG010`), syntax (`SVG001`), statement types (`SVG002`, `SVG007`), allowed tables (`SVG003`), required-column references (`SVG004`) and tautologies (`SVG005`). The database layer independently requires a single plain SELECT at execution.
 
 Settings: `AllowedTables`, `RequiredColumn` and `MaxAllowedDistance`. SQL checks run only when `AllowedTables` is not empty.
 
-- `RequiredColumn` is a row-isolation filter, not column protection: every query must filter on that column (for example `CustomerID`) and, when `RequiredColumnValue` is set, compare it to that value (`SVG004`). It does not limit which columns a query selects.
-- Per request: set `RequiredColumnValue` on the input to require that exact value in the WHERE clause.
-- `EvaluateVectorDistance(text, distance, out safeText)` accepts a vector search match only when its distance is within `MaxAllowedDistance`; otherwise it returns `false`, a safe fallback message, and reports `SVG006`.
+- `RequiredColumn` requires a reference to that column in the WHERE clause of each query block that directly reads a table. Without `RequiredColumnValue`, it does not verify an equality or bind the value to the caller. It does not limit selected columns or guarantee row isolation; enforce tenant authorization and row-level access in the database.
+- With `RequiredColumnValue` set, the WHERE clause must include an AND-connected equality between the required column and that exact non-null SQL literal (`SVG004`). A parameter such as `@id` does not satisfy this check. Set the required value from trusted caller context; never construct SQL by concatenating untrusted input.
+- `EvaluateVectorDistance(text, distance, out safeText)` rejects a distance greater than `MaxAllowedDistance` and returns a safe fallback; it reports `SVG006` unless disabled. A `NaN` distance is not rejected by the comparison, so validate the distance before calling.
 
 - CTEs and derived tables are supported; a CTE name is not an unauthorized table.
 
@@ -106,7 +106,7 @@ Settings: `AllowedTables`, `RequiredColumn` and `MaxAllowedDistance`. SQL checks
 
 Allowlists the tables, views and functions the SQL may use: `options.SchemaGuardrails.AddTable("SalesLT.Product")`. Table names must include the schema, except `dbo`, which is optional (`Orders` equals `dbo.Orders`); use the same names as `SqlGuardrails.AllowedTables`. Unmapped objects are rejected (`SCR001`), system objects such as `sys` and `INFORMATION_SCHEMA` are always rejected (`SCR002`).
 
-**Columns are not checked.** DataFence does not enforce which columns a query selects, and `AddTable` takes no column list. Column-level protection belongs in the database: expose only the columns you want through views or table-valued functions, grant the login access to those, and allowlist them here. Stored procedures cannot be executed through DataFence: the full flow accepts only a plain SELECT and rejects `EXEC` (`SVG007`). Used on its own, SchemaGuardrails still checks procedure names it finds in the SQL against the allowlist.
+**Columns are not checked.** DataFence does not enforce which columns a query selects, and `AddTable` takes no column list. Column-level protection belongs in the database: expose only the columns you want through views or table-valued functions, grant the login access to those, and allowlist them here. The layer is configured through the pipeline; stored procedures cannot be executed through the pipeline, which accepts only a plain SELECT.
 
 ## Parameters layer
 
@@ -123,6 +123,7 @@ Masks Luhn-valid card numbers, US social security numbers, API keys/tokens and c
 ### What gets masked and how to extend it
 
 - **Detected by value, in any column:** Luhn-valid card numbers, 13 to 19 digits (`DRS001`); US social security numbers in the `NNN-NN-NNNN` format (`DRS002`), numbers without dashes are not detected; and secrets (`DRS003`): bearer tokens, AWS, Google, GitHub, OpenAI, Slack and payment-provider keys, JWTs, connection strings with a password, database URLs with credentials, `AccountKey` values and private keys. Card numbers and SSNs must stand alone, not be part of a longer number or word. Only the matching text is replaced.
+- **Value-scan limits:** value detectors scan strings, characters and numeric values; other types, including `DateTime` and binary values, are not scanned by value. If any cell is masked, that output column becomes a string column. Use sensitive column names and database permissions for data that must not be exposed.
 - **Detected by column name:** a column whose name contains `password`, `passwd`, `pwd`, `secret`, `token`, `apikey`, `ssn`, `socialsecurity`, `creditcard`, `cardnumber` or `cvv` is masked completely (`DRS004`). The match ignores case, spaces, underscores and hyphens.
 - **Optional detectors:** email (`DRS008`), phone (`DRS009`) and date of birth (`DRS010`) are off by default. Set, for example, `options.ResultGuardrails.Email = SensitiveDataAction.Redact;` to mask email values, or choose `Block` to withhold all rows.
 - **Mask options:** `MaskText` defaults to `***`. Set `MaskStyle` to `Labeled` or `Formatted`, and optionally `SsnShowLastFour`, or set `MaskFactory` for a category-specific replacement. The factory takes precedence. OutputGuard uses the same option names, with different defaults for masks and secrets.
@@ -135,15 +136,15 @@ Each DataFence component writes its own audit events to its own destination. In 
 The optional encryptionKey argument is a 32-byte key that you create and keep; it encrypts every line.
 - `AuditLogger.AuditLog` accepts any `IAuditLog`, such as `AuditLog` (a file) or `DelegateAuditLog` (your own callback), so you can send this component's events to your own store. Configure a separate destination for each DataFence component; their audit logs are not shared.
 
-The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. It never carries the prompt or SQL text. If the destination throws, the result is withheld.
+The event carries the component, the type (`Violation` or `Event`), the caller id, the correlation id, the time and a message of the form `code: message`. Audit messages do not directly include the violation's raw `Input`, but can contain SQL names, parser output, exception text or other sensitive fragments. Protect the audit destination accordingly. Audit records final pipeline violations and approved-request events; callback-only reports such as masking and parameter truncation are not independently audited. If the destination throws, the result is withheld.
 
 ### Caller id and correlation id
 
-Set `DataFenceInput.User` to the `ClaimsPrincipal` of the caller. The caller id is `anonymous` when there is no authenticated user. Otherwise it is a hash of the user identity by default. `AuditLogger.CallerIdMode` selects `Hashed`, `Raw` or a keyed hash (set `AuditLogger.CallerIdKey`). The correlation id is the `CorrelationId` you set on the `DataFenceInput`; when it is empty the current trace id is used, otherwise a new GUID.
+Set `DataFenceInput.User` to the `ClaimsPrincipal` of the caller. The caller id is `anonymous` when there is no authenticated user. Otherwise it is a hash of the user identity by default. `AuditLogger.CallerIdMode` selects `Hashed` or `Raw`; set `AuditLogger.CallerIdKey` for a keyed hash in `Hashed` mode. The correlation id is the `CorrelationId` you set on the `DataFenceInput`; when it is empty the current trace id is used, otherwise a new GUID.
 
 ### Reading the audit log
 
-To keep the audit events in a file, give the audit layer an `AuditLog` as its sink:
+To keep the audit events in a file, configure an `AuditLog` as the sink before constructing `DataFenceGuardrails` (or create a new guard after changing options):
 
 ```csharp
 options.AuditLogger.Enable();
@@ -173,7 +174,7 @@ Each `AuditEntry` has these fields:
 | `DurationMs` | Duration in milliseconds. |
 | `Message` | The rule code and what happened, for example `SVG007: message`. `DFP000` means an approved request. |
 
-Create the log with `tamperEvident: true` to chain every line to the previous one with a hash. `Verify()` then returns `true` when the whole chain is intact, and `false` when a line was edited, deleted or swapped, or when the file is missing or damaged. To encrypt every line, pass a 32-byte key that you create and keep as the `encryptionKey` argument of `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)`. `Verify()` on a log opened without the key returns `false`. A tamper-evident log is tamper-evident, not immutable or tamper-proof, and it reduces risk.
+Create the log with `tamperEvident: true` to chain every line to the previous one with a hash. `Verify()` checks the stored chain and returns `false` for a missing, unreadable, altered or non-tamper-evident log. It can detect edits, missing entries and reordering within the chain, but cannot detect removal of the final entries or replacement of the whole file. To encrypt every line, pass a 32-byte key that you create and keep as the `encryptionKey` argument of `new AuditLog(path, AuditLogMode.Append, tamperEvident: true, encryptionKey: key)`. `Verify()` on an encrypted log opened without the key returns `false`. The log is not immutable or tamper-proof.
 
 ## Rule codes
 
@@ -195,7 +196,7 @@ Each table lists the default severity. Override it in code with `Rules.SetSeveri
 | Code | Default severity | Triggered when | What to do |
 |---|---|---|---|
 | `LQF005` | Blocked | The input is `null`. | Fix the caller. |
-| `LQF006` | Critical | A rule timed out (100 ms limit) or failed unexpectedly, so the input is rejected (fails closed). | Treat as hostile. Its severity can be overridden. Disabling it only silences the report; the input is still rejected. |
+| `LQF006` | Critical | A rule timed out (100 ms limit) or failed unexpectedly, so the input is rejected (fails closed). | For a timeout, severity can be overridden; disabling the rule only silences its report, not the rejection. Unexpected failures are also rejected. |
 | `LQF007` | Blocked | Input is longer than `MaxInputLength`. | Shorten the input or raise the limit. If you screen pasted documents or long articles, raise `MaxInputLength` or set it to `null`. |
 | `LQF008` | Blocked | A `BlockedKeywords` entry was found. | Reject. |
 | `LQF009` | Blocked | No active license or evaluation. | Activate your license in the demo's Manage License menu. |
@@ -236,8 +237,8 @@ options.PromptGuardrails.ClassifierTimeout = TimeSpan.FromSeconds(2);
 Notes:
 - The classifier runs in addition to the pattern rules, never instead of them. The classifier adds to the built-in rules and does not replace them. Keep the rules on, and disable an individual rule only if it causes false positives for your users. No model is included.
 - Return true for an attack and false for safe. A true result, an exception or a timeout rejects the prompt with LQF025.
-- The token passed to your function is cancelled when ClassifierTimeout expires, so pass it to your model or service call.
-- The function runs on every request and requests can run concurrently, so it must be thread-safe. Create the model session once and reuse it.
+- The token passed to your function is cancelled when ClassifierTimeout expires, so pass it to your model or service call. Cancellation is cooperative; a classifier that ignores it can continue after the request is rejected.
+- The function runs only when a supplied prompt passes the earlier checks. Calls can run concurrently, so it must be thread-safe. Create the model session once and reuse it; validation waits synchronously for its result, including during `ValidateAsync`.
 
 Models add download size, latency and their own false positives, so measure one on your own prompts before relying on it.
 
@@ -255,7 +256,7 @@ Customer rule codes (from `AddCustomRule`) may not start with `LQF`. Disabling `
 | `SVG004` | Blocked | The required column is missing from the filter, or does not equal the required value. | Reject. This is the required-column check. |
 | `SVG005` | Blocked | An always-true condition such as `1 = 1`. | Reject. |
 | `SVG006` | Blocked | Reported by `EvaluateVectorDistance` when the distance is over `MaxAllowedDistance`. | Use the fallback text. |
-| `SVG007` | Blocked | Not a plain SELECT (`UPDATE`, `INSERT`, `MERGE`, `ALTER`, `TRUNCATE`, `CREATE`, `EXEC`, `SELECT ... INTO`, multiple statements, or no statement). | Reject. |
+| `SVG007` | Blocked | Not a plain SELECT (`UPDATE`, `INSERT`, `MERGE`, `ALTER`, `TRUNCATE`, `CREATE`, `EXEC` or `SELECT ... INTO`). | Reject. |
 | `SVG008` | Blocked | No active license or evaluation. | Activate your license in the demo's Manage License menu. |
 | `SVG009` | Blocked | The check failed unexpectedly (for example a `null` input). | Reject; fix the caller. |
 | `SVG010` | Blocked | Control character, lone surrogate, bidirectional override or line or paragraph separator in the SQL. | Reject. |
@@ -299,18 +300,17 @@ Disabling a rule only silences its report; the variables are still rejected. Cal
 | `QIP001` | Blocked | Not a plain SELECT, `SELECT INTO`, or no statement. | Reject. |
 | `QIP002` | Blocked | More than one statement. | Reject. |
 | `QIP003` | Blocked | The SQL could not be parsed. | Reject. |
-| `QIP004` | Blocked | `ExecuteNonQuery` or `ExecuteScalar` called on a wrapped command. | Use a reader. |
 | `QIP005` | Warning | The result was cut at `MaxRows`. Reported only; no exception. | Informational. |
-| `QIP006` | Blocked | `Validate` failed unexpectedly (for example a `null` input). | Reject. |
+| `QIP006` | Blocked | A database check failed unexpectedly. | Reject. |
 | `QIP007` | Blocked | No active license or evaluation. | Activate your license in the demo's Manage License menu. |
 | `QIP008` | Blocked | `DisableDatabaseAccess` is `true`. | Enable access or do not call. |
-| `QIP009` | Blocked | No connection was supplied and `Connection` is not set. | Set `Connection` or pass a connection. |
+| `QIP009` | Blocked | `Connection` is not set. | Set `options.DatabaseGuardrails.Connection`. |
 | `QIP010` | Blocked | More than `MaxQueriesPerMinute` queries were started within a minute. | Slow down or raise the limit. |
 | `QIP011` | Blocked | The circuit breaker is open after `FailureThreshold` consecutive database failures. | Wait for `BreakDuration`. |
-| `QIP012` | Blocked | The estimated plan cost is above `MaxEstimatedQueryCost`. | Simplify the query or raise the cap. |
+| `QIP012` | Blocked | The estimated plan cost is above `MaxEstimatedQueryCost`, or the cost could not be determined. | Inspect the message, query and database; adjust the cap if appropriate. |
 | `QIP013` | Blocked | The login lacks the SHOWPLAN permission (SQL Server error 262), so the cost cannot be read. | Grant SHOWPLAN or set `MaxEstimatedQueryCost` to 0. |
-| `QIP014` | Blocked | The database failed the command (for example an invalid object name or a lost connection). The message carries the database error and the original exception is the inner exception. | Read the message and `InnerException`, fix the SQL or the database. |
-| `QIP015` | Blocked | The command ran longer than `CommandTimeout` and was stopped. The original exception is the inner exception. | Simplify the query or raise `CommandTimeout`. |
+| `QIP014` | Blocked | The database failed the command (for example an invalid object name or a lost connection). | Inspect the result's error message and fix the SQL or database. |
+| `QIP015` | Blocked | The command ran longer than `CommandTimeout` and was stopped. | Simplify the query or raise `CommandTimeout`. |
 
 Disabling a rule only silences its report; the command is still refused. Callback exceptions are swallowed.
 
@@ -341,7 +341,7 @@ Runtime checks return blocked results rather than throwing. These exceptions are
 
 - Setup mistakes, thrown when you configure or create the component: `ParameterGuardrails.Define` throws `ArgumentException` for an invalid name or an unsupported type and `ArgumentOutOfRangeException` for a length below 1; `AddCustomRule` throws `ArgumentException` for a reserved `LQF` code, a duplicate code or an invalid regular expression; `MaxRows` below 1 throws `ArgumentOutOfRangeException`; an audit encryption key that is not 32 bytes throws `ArgumentException`.
 - `InvalidOperationException` from `EvaluateVectorDistance` when the SQL layer is not turned on, and from `AuditLog.Read`, `Find` and the other read methods when the log file cannot be read (wrong key or damaged file).
-- `OperationCanceledException` when the caller cancels `DataFenceGuardrails.SubmitAsync`.
+- `OperationCanceledException` when cancellation is observed by `ValidateAsync`, database execution or an asynchronous audit destination. An exception from the SQL callback used by `EvaluateVectorDistance` also propagates.
 
 ## Demo and tests
 
@@ -376,11 +376,8 @@ When you contact support, please include the text from `Report()`. It tells us t
 Commercial library, sold as one bundle with one license key that unlocks every guardrail. The EULA delivered with the package is the binding text; this section is a summary.
 
 - **Evaluation:** without a license key the library runs a 30-day evaluation. When the evaluation has ended and there is no license, every layer fails closed with its NotLicensed code (`LQF009`, `SVG008`, `SCR006`, `PSN008`, `QIP007`, `DRS007`, `DFP003`).
-- **Activation:** enter your key once on each developer computer, in the demo's Manage License menu. The key does not need to be placed in your source code. Use Deactivate in the same menu to release a seat, for example when you move to another computer. When you receive a new key, for example at renewal, deactivate the old license (no key is needed; the stored license is used and the masked key is shown) and then activate the new one. If you activate the new key directly, the old key on this computer is replaced automatically, and a mistyped new key leaves the old activation unchanged. The menu shows the active product and masked key, for example "DataFence Guardrails license ...A1B2".
+- **Activation:** enter your key once on each developer computer in the demo's Manage License menu. The key does not need to be placed in your source code. The menu also displays the masked key and provides a Deactivate action.
+- **Seats:** one seat is one developer; activate the key once per developer computer. Deactivation, refunds and seat moves are handled through the payment provider.
+- **Your key:** keep it confidential and do not publish it.
 
-- **Seats:** one seat is one developer. Each developer needs their own seat, including developers who share a server or build machine. The key is activated once per developer computer, and the number of seats you buy (1, 5 or 10 seats, larger sizes by agreement) is the number of developer computers the key can be activated on. A Bundle key covers both DataFence Guardrails and DataFence AgentShield; one seat is one developer computer however many of the products run on it, and each product is activated separately on that computer.
-- **Released applications:** you may deploy or distribute the applications you build without limit. A licensed build does not expire.
-- **Your key:** the key is confidential. Do not publish it; you are responsible for all use of it.
-- **Payment:** charged at purchase; no refunds. If a key is refunded or disabled, the developer license stops working.
-
-Release version: 1.1.5
+Release version: 1.1.6
