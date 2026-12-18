@@ -380,4 +380,4 @@ Commercial library, sold as one bundle with one license key that unlocks every g
 - **Seats:** one seat is one developer; activate the key once per developer computer. Deactivation, refunds and seat moves are handled through the payment provider.
 - **Your key:** keep it confidential and do not publish it.
 
-Release version: 1.1.7
+Release version: 1.1.8
